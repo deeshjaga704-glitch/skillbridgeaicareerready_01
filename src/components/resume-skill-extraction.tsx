@@ -24,7 +24,11 @@ import {
   type ExtractedSkill,
   type ResumeExtraction,
 } from "@/lib/resume-extract.functions";
-import { decodeResumeText } from "@/lib/resume-local-fallback";
+import {
+  decodeResumeText,
+  extractResumeSkillsFromText,
+  getResumeFallbackNotice,
+} from "@/lib/resume-local-fallback";
 import { isRateLimitPayload, unwrapServerFnResponse } from "@/lib/with-resilience";
 import { saveResumeMeta, pushActivity, type SkillCategory } from "@/lib/skillbridge-store";
 import { saveAuthenticatedClaimedSkills } from "@/lib/supabase/profile";
@@ -38,7 +42,7 @@ const CATEGORY_LABEL: Record<SkillCategory, string> = {
 const ORDER: SkillCategory[] = ["technical", "concept", "tool", "project"];
 
 const ACCEPT = ".pdf,.docx,.txt,.md";
-const MAX_RESUME_TEXT_LENGTH = 12_000;
+const MAX_RESUME_TEXT_LENGTH = 6_000;
 const MAX_SCANNED_PDF_BYTES = 3_000_000;
 
 function readAsBase64(file: File): Promise<string> {
@@ -116,10 +120,15 @@ export function ResumeSkillExtraction({
     if (!sourceFile) return;
     setFile(sourceFile);
     setLoading(true);
+    let localResult: ResumeExtraction | null = null;
     try {
-      const sourceData = await readAsBase64(sourceFile);
       const sourceMimeType = sourceFile.type || "application/octet-stream";
-      const extractedText = decodeResumeText(sourceFile.name, sourceMimeType, sourceData);
+      let sourceData: string | undefined;
+      let extractedText = pastedText;
+      if (inputMode !== "paste") {
+        sourceData = await readAsBase64(sourceFile);
+        extractedText = decodeResumeText(sourceFile.name, sourceMimeType, sourceData);
+      }
       const normalizedText = normalizeResumeText(extractedText);
       const isPdf =
         sourceMimeType.toLowerCase().includes("pdf") ||
@@ -135,11 +144,17 @@ export function ResumeSkillExtraction({
           "We couldn't extract readable text from this file. Try a text-based PDF, a valid DOCX, or paste the resume text.",
         );
       }
+      if (normalizedText) {
+        localResult = extractResumeSkillsFromText(normalizedText);
+        setResult(localResult);
+        setSkills(localResult.skills);
+        onExtractedSkillsChange?.(localResult.skills);
+      }
       const requestData = useInlinePdf
         ? {
             fileName: sourceFile.name,
             mimeType: sourceMimeType,
-            data: sourceData,
+            data: sourceData ?? "",
           }
         : {
             fileName: /\.(?:pdf|docx)$/i.test(sourceFile.name) ? "resume.txt" : sourceFile.name,
@@ -152,18 +167,40 @@ export function ResumeSkillExtraction({
         }),
       );
       if (isRateLimitPayload(res)) {
-        toast.error(res.error);
+        if (localResult) {
+          setResult({ ...localResult, notice: res.error });
+        } else {
+          toast.error(res.error);
+        }
         return;
       }
-      setResult(res);
-      setSkills(res.skills);
-      onExtractedSkillsChange?.(res.skills);
-      if (!res.skills.length)
+      const mergedResult = localResult
+        ? {
+            ...localResult,
+            skills: res.analysisSource === "ai" ? res.skills : localResult.skills,
+            roles: res.analysisSource === "ai" ? res.roles : localResult.roles,
+            analysisSource: res.analysisSource ?? "local",
+            ...(res.notice ? { notice: res.notice } : {}),
+          }
+        : res;
+      setResult(mergedResult);
+      setSkills(mergedResult.skills);
+      onExtractedSkillsChange?.(mergedResult.skills);
+      if (!mergedResult.skills.length)
         toast.info("We couldn't find clear skills — add them manually below.");
     } catch (err) {
-      toast.error("Resume analysis failed", {
-        description: err instanceof Error ? err.message : "Please try again.",
-      });
+      if (localResult) {
+        setResult({
+          ...localResult,
+          analysisSource: "local",
+          notice: getResumeFallbackNotice(err),
+        });
+        setSkills(localResult.skills);
+      } else {
+        toast.error("Resume analysis failed", {
+          description: err instanceof Error ? err.message : "Please try again.",
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -298,7 +335,7 @@ export function ResumeSkillExtraction({
               </span>
               <p className="mt-3 text-sm font-medium">
                 {loading
-                  ? "Reading your resume and extracting claimed skills…"
+                  ? "Preparing your resume and extracting skills with AI…"
                   : file
                     ? file.name
                     : "Drop a resume here or choose a file"}
@@ -399,6 +436,16 @@ export function ResumeSkillExtraction({
               </span>
             </p>
           </div>
+
+          {loading && !result.notice && (
+            <p
+              role="status"
+              className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-muted-foreground"
+            >
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Extracting skills with AI…
+            </p>
+          )}
 
           {result.notice && (
             <div

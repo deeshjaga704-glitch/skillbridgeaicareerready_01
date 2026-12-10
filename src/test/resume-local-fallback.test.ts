@@ -65,13 +65,18 @@ describe("local resume analysis fallback", () => {
 
   it("limits provider prompt text and only attaches a scanned PDF when text is sparse", () => {
     const textResume = "React ".repeat(2_000);
-    const textInput = prepareResumeProviderInput("resume.txt", "text/plain", btoa(textResume));
+    const textInput = prepareResumeProviderInput(
+      "resume.txt",
+      "text/plain",
+      btoa(textResume),
+      6_000,
+    );
     const scannedPdf = "%PDF-1.4\n(no selectable text)";
     const pdfInput = prepareResumeProviderInput("scan.pdf", "application/pdf", btoa(scannedPdf));
     const textPdf = `%PDF-1.4\n(${`React and TypeScript resume text. `.repeat(5)}) Tj`;
     const textPdfInput = prepareResumeProviderInput("text.pdf", "application/pdf", btoa(textPdf));
 
-    expect(textInput.promptText).toHaveLength(10_000);
+    expect(textInput.promptText).toHaveLength(6_000);
     expect(textInput.inlinePdfData).toBeUndefined();
     expect(pdfInput.inlinePdfData).toBe(btoa(scannedPdf));
     expect(textPdfInput.inlinePdfData).toBeUndefined();

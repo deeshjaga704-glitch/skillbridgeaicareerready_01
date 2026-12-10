@@ -11,12 +11,20 @@ export type RoleSuggestion = { role: string; match: number; why: string };
 export type ResumeExtraction = {
   skills: ExtractedSkill[];
   roles: RoleSuggestion[];
+  projects?: { title: string; technologies: string[] }[];
+  summary?: string;
+  experience?: string[];
+  education?: string[];
+  analysisSource?: "ai" | "local";
+  notice?: string;
+};
+
+export type LocalResumeExtraction = ResumeExtraction & {
   projects: { title: string; technologies: string[] }[];
   summary: string;
   experience: string[];
   education: string[];
-  analysisSource?: "ai" | "local";
-  notice?: string;
+  analysisSource: "local";
 };
 
 const SKILL_PATTERNS: Array<{
@@ -264,7 +272,7 @@ function evidenceFor(pattern: RegExp, text: string, lines: string[]): string {
     : "Found in resume text.";
 }
 
-export function extractResumeSkillsFromText(text: string): ResumeExtraction {
+export function extractResumeSkillsFromText(text: string): LocalResumeExtraction {
   if (!text) {
     throw new Error(
       "We couldn't read any text from that file. Try a text-based PDF, DOCX, or plain-text resume.",
@@ -357,7 +365,7 @@ export function extractResumeSkillsLocally(
   fileName: string,
   mimeType: string,
   data: string,
-): ResumeExtraction {
+): LocalResumeExtraction {
   return extractResumeSkillsFromText(decodeResumeText(fileName, mimeType, data));
 }
 

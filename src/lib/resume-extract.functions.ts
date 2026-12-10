@@ -6,18 +6,19 @@ import {
   extractResumeSkillsLocally,
   getResumeFallbackNotice,
   prepareResumeProviderInput,
+  type RoleSuggestion,
   type ResumeExtraction,
 } from "./resume-local-fallback";
 import { withResilience } from "./with-resilience";
 
 export type { ExtractedSkill, ResumeExtraction, RoleSuggestion } from "./resume-local-fallback";
 
-const AI_REQUEST_TIMEOUT_MS = 25_000;
-const PROVIDER_ATTEMPT_TIMEOUT_MS = 25_000;
+const AI_REQUEST_TIMEOUT_MS = 21_000;
+const PROVIDER_ATTEMPT_TIMEOUT_MS = 10_000;
 const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
 const FALLBACK_GEMINI_MODEL = "gemini-2.5-flash";
 const LOVABLE_MODEL = "google/gemini-2.0-flash";
-const MAX_RESUME_PROMPT_LENGTH = 12_000;
+const MAX_RESUME_PROMPT_LENGTH = 6_000;
 
 type ResumeProviderInput = {
   fileName: string;
@@ -44,37 +45,18 @@ const Input = z.object({
   data: z.string().min(10).max(12_000_000),
 });
 
-const SYSTEM = `You read a student's resume and list what they CLAIM to know.
-Never judge or verify ability -- extraction is a claim, not proof.
-Extract concrete, well-known skill names (deduplicated, canonical casing, e.g. "Git & GitHub", "PostgreSQL", "React").
-Categories: technical (languages/frameworks), concept (CS/theory topics like Data Structures, OOP, Machine Learning),
-tool (Git, Docker, AWS, VS Code, Figma), project (capabilities demonstrated inside project descriptions,
-e.g. Database Design, CRUD Operations, REST API Design, Backend Development).
-Also extract a concise summary, up to 6 experience entries, and up to 6 education entries.
-Suggest up to 4 plausible career paths with a rough 0-100 match number and one plain-language reason.
-Ignore soft skills, hobbies and personal details. Return 8-30 skills and concise structured JSON.`;
+const SYSTEM = `Extract only explicitly claimed technical skill names, normalize and deduplicate them, and identify the three best-matching job roles.
+Return 8–20 skills and up to 3 roles as concise JSON; do not extract summary, experience, projects, education, soft skills, hobbies, or personal details.`;
 
 // --- OpenAI-compatible JSON Schema (used for Lovable fallback) ---
 const SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["summary", "experience", "education", "skills", "roles", "projects"],
+  required: ["skills", "roles"],
   properties: {
-    summary: { type: "string" },
-    experience: { type: "array", items: { type: "string" } },
-    education: { type: "array", items: { type: "string" } },
     skills: {
       type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["name", "category", "evidenceHint"],
-        properties: {
-          name: { type: "string" },
-          category: { type: "string", enum: ["technical", "concept", "tool", "project"] },
-          evidenceHint: { type: "string" },
-        },
-      },
+      items: { type: "string" },
     },
     roles: {
       type: "array",
@@ -89,18 +71,6 @@ const SCHEMA = {
         },
       },
     },
-    projects: {
-      type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["title", "technologies"],
-        properties: {
-          title: { type: "string" },
-          technologies: { type: "array", items: { type: "string" } },
-        },
-      },
-    },
   },
 } as const;
 
@@ -108,20 +78,9 @@ const SCHEMA = {
 const GEMINI_SCHEMA = {
   type: "OBJECT",
   properties: {
-    summary: { type: "STRING" },
-    experience: { type: "ARRAY", items: { type: "STRING" } },
-    education: { type: "ARRAY", items: { type: "STRING" } },
     skills: {
       type: "ARRAY",
-      items: {
-        type: "OBJECT",
-        properties: {
-          name: { type: "STRING" },
-          category: { type: "STRING" },
-          evidenceHint: { type: "STRING" },
-        },
-        required: ["name", "category", "evidenceHint"],
-      },
+      items: { type: "STRING" },
     },
     roles: {
       type: "ARRAY",
@@ -135,42 +94,32 @@ const GEMINI_SCHEMA = {
         required: ["role", "match", "why"],
       },
     },
-    projects: {
-      type: "ARRAY",
-      items: {
-        type: "OBJECT",
-        properties: {
-          title: { type: "STRING" },
-          technologies: {
-            type: "ARRAY",
-            items: { type: "STRING" },
-          },
-        },
-        required: ["title", "technologies"],
-      },
-    },
   },
-  required: ["summary", "experience", "education", "skills", "roles", "projects"],
+  required: ["skills", "roles"],
 };
 
-function normaliseExtraction(parsed: ResumeExtraction): ResumeExtraction {
+type ProviderExtraction = {
+  skills: string[];
+  roles: RoleSuggestion[];
+};
+
+function normaliseExtraction(
+  parsed: ProviderExtraction,
+): Pick<ResumeExtraction, "skills" | "roles"> {
   const seen = new Set<string>();
   return {
-    summary: typeof parsed.summary === "string" ? parsed.summary.trim().slice(0, 1_000) : "",
-    experience: (parsed.experience ?? []).filter(Boolean).slice(0, 6),
-    education: (parsed.education ?? []).filter(Boolean).slice(0, 6),
     skills: (parsed.skills ?? [])
-      .filter(
-        (s) =>
-          s?.name &&
-          !seen.has(s.name.toLowerCase()) &&
-          seen.add(s.name.toLowerCase()) !== undefined,
-      )
-      .slice(0, 40),
+      .map((name) => name.trim())
+      .filter((name) => name && !seen.has(name.toLowerCase()) && seen.add(name.toLowerCase()))
+      .slice(0, 20)
+      .map((name) => ({
+        name,
+        category: "technical" as const,
+        evidenceHint: "Mentioned in resume",
+      })),
     roles: (parsed.roles ?? [])
       .map((r) => ({ ...r, match: Math.max(0, Math.min(100, Math.round(r.match))) }))
-      .slice(0, 4),
-    projects: (parsed.projects ?? []).slice(0, 8),
+      .slice(0, 3),
   };
 }
 
@@ -218,13 +167,13 @@ async function extractWithGemini(
         },
       },
       {
-        text: "Extract the claimed skills and career paths from this resume.",
+        text: "Extract claimed technical skills and matching job roles from this resume.",
       },
     ];
   } else {
     userParts = [
       {
-        text: `Extract the claimed skills and career paths from this resume text:\n\n${input.promptText}`,
+        text: `Extract claimed technical skills and matching job roles from this resume text:\n\n${input.promptText}`,
       },
     ];
   }
@@ -242,9 +191,8 @@ async function extractWithGemini(
     generationConfig: {
       responseMimeType: "application/json",
       responseSchema: GEMINI_SCHEMA,
-      temperature: 0.1,
+      maxOutputTokens: 350,
       thinkingConfig: { thinkingBudget: 0 },
-      maxOutputTokens: 1_536,
     },
   };
 
@@ -314,9 +262,9 @@ async function extractWithGemini(
 
   console.log("[AI Extraction] Gemini extraction successful.");
 
-  let parsed: ResumeExtraction;
+  let parsed: ProviderExtraction;
   try {
-    parsed = JSON.parse(text) as ResumeExtraction;
+    parsed = JSON.parse(text) as ProviderExtraction;
   } catch (error) {
     console.error("[AI Extraction] Gemini JSON parsing failed.", {
       status: res.status,
@@ -341,7 +289,10 @@ async function extractWithLovable(
   let userContent: unknown;
   if (input.inlinePdfData) {
     userContent = [
-      { type: "text", text: "Extract the claimed skills and career paths from this resume." },
+      {
+        type: "text",
+        text: "Extract claimed technical skills and matching job roles from this resume.",
+      },
       {
         type: "file",
         file: {
@@ -351,7 +302,7 @@ async function extractWithLovable(
       },
     ];
   } else {
-    userContent = `Extract the claimed skills and career paths from this resume text:\n\n${input.promptText}`;
+    userContent = `Extract claimed technical skills and matching job roles from this resume text:\n\n${input.promptText}`;
   }
 
   let res: Response;
@@ -411,9 +362,9 @@ async function extractWithLovable(
     throw error;
   }
   const content = json.choices?.[0]?.message?.content ?? "{}";
-  let parsed: ResumeExtraction;
+  let parsed: ProviderExtraction;
   try {
-    parsed = JSON.parse(content) as ResumeExtraction;
+    parsed = JSON.parse(content) as ProviderExtraction;
   } catch (error) {
     console.error("[AI Extraction] Lovable JSON parsing failed.", {
       status: res.status,
@@ -509,7 +460,7 @@ export const extractResumeSkills = createServerFn({ method: "POST" })
       {
         key: "ai:resume-extraction",
         timeoutMs: AI_REQUEST_TIMEOUT_MS,
-        retries: 1,
+        retries: 0,
         fallback: useLocalFallback,
         fallbackOnAnyError: true,
       },

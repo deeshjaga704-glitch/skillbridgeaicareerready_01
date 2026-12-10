@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ResumeSkillExtraction } from "@/components/resume-skill-extraction";
+import type { ExtractedSkill } from "@/lib/resume-extract.functions";
 
 const mocks = vi.hoisted(() => ({
   extract: vi.fn(),
@@ -56,6 +57,7 @@ describe("ResumeSkillExtraction", () => {
     mocks.extract.mockResolvedValue({
       skills: [{ name: "TypeScript", category: "technical", evidenceHint: "Mentioned in profile" }],
       roles: [{ role: "Frontend Engineer", match: 80, why: "Strong frontend signals" }],
+      analysisSource: "ai",
     });
   });
 
@@ -84,7 +86,7 @@ describe("ResumeSkillExtraction", () => {
     expect(screen.getByText("Not mentioned for Frontend Engineer")).toBeInTheDocument();
   });
 
-  it("normalizes pasted text and caps the server payload at 12,000 characters", async () => {
+  it("normalizes pasted text and caps the server payload at 6,000 characters", async () => {
     const resumeText = "React   developer\n\n\n".repeat(1_200);
     render(<ResumeSkillExtraction />);
 
@@ -101,8 +103,54 @@ describe("ResumeSkillExtraction", () => {
     const sentText = atob(request.data.data);
 
     expect(request.data.fileName).toBe("pasted-resume.txt");
-    expect(sentText).toHaveLength(12_000);
+    expect(sentText).toHaveLength(6_000);
     expect(sentText).not.toMatch(/ {2,}|\n{3,}/);
+  });
+
+  it("shows local resume sections immediately while AI skills are being extracted", async () => {
+    let resolveAI: (value: {
+      skills: ExtractedSkill[];
+      roles: { role: string; match: number; why: string }[];
+      analysisSource: "ai";
+    }) => void = () => undefined;
+    mocks.extract.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveAI = resolve;
+      }),
+    );
+    render(<ResumeSkillExtraction />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Paste text" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Paste resume text" }), {
+      target: {
+        value: [
+          "SUMMARY",
+          "Frontend engineer building accessible React products.",
+          "EXPERIENCE",
+          "Developed React applications at Example Co.",
+          "PROJECTS",
+          "Created a TypeScript dashboard.",
+          "EDUCATION",
+          "B.S. Computer Science, Example University.",
+        ].join("\n"),
+      },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Analyse pasted text" }));
+
+    expect(
+      await screen.findByText("Frontend engineer building accessible React products."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Developed React applications at Example Co.")).toBeInTheDocument();
+    expect(screen.getByText("Created a TypeScript dashboard.")).toBeInTheDocument();
+    expect(screen.getByText("B.S. Computer Science, Example University.")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Extracting skills with AI");
+
+    resolveAI({
+      skills: [{ name: "React", category: "technical", evidenceHint: "Mentioned in resume" }],
+      roles: [{ role: "Frontend Engineer", match: 80, why: "React found" }],
+      analysisSource: "ai",
+    });
+    expect(await screen.findByText("Detected skills")).toBeInTheDocument();
   });
 
   it("shows a clear notice when the server falls back to local analysis", async () => {
@@ -121,8 +169,10 @@ describe("ResumeSkillExtraction", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Analyse pasted text" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "AI analysis timed out. Showing your local keyword scan",
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "AI analysis timed out. Showing your local keyword scan",
+      ),
     );
     fireEvent.click(screen.getByRole("button", { name: "Retry AI Scan" }));
     await waitFor(() => expect(mocks.extract).toHaveBeenCalledTimes(2));
