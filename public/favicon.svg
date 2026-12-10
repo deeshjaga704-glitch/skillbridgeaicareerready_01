@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="main-sparkle" x1="6" y1="14" x2="46" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FDE047" />
+      <stop offset=".52" stop-color="#38BDF8" />
+      <stop offset="1" stop-color="#22F3FF" />
+    </linearGradient>
+    <linearGradient id="gold-sparkle" x1="40" y1="8" x2="56" y2="24" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FACC15" />
+      <stop offset="1" stop-color="#FDE047" />
+    </linearGradient>
+    <filter
+      id="sparkle-glow"
+      x="5"
+      y="6"
+      width="56"
+      height="53"
+      color-interpolation-filters="sRGB"
+      filterUnits="userSpaceOnUse"
+    >
+      <feGaussianBlur stdDeviation="2.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect x=".5" y=".5" width="63" height="63" rx="16" fill="#070D1F" />
+  <rect x=".5" y=".5" width="63" height="63" rx="16" stroke="rgba(34,243,255,.28)" />
+  <g filter="url(#sparkle-glow)">
+    <path
+      d="M26 14 Q31.5 28.5 46 34 Q31.5 39.5 26 54 Q20.5 39.5 6 34 Q20.5 28.5 26 14Z"
+      fill="url(#main-sparkle)"
+    />
+    <path
+      d="M48 8 Q50.2 13.8 56 16 Q50.2 18.2 48 24 Q45.8 18.2 40 16 Q45.8 13.8 48 8Z"
+      fill="url(#gold-sparkle)"
+    />
+    <path
+      d="M49 37.5 Q50.8 42.2 55.5 44 Q50.8 45.8 49 50.5 Q47.2 45.8 42.5 44 Q47.2 42.2 49 37.5Z"
+      fill="#22F3FF"
+    />
+  </g>
+</svg>
