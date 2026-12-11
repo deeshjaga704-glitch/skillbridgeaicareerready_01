@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const profileMocks = vi.hoisted(() => ({
   getAuthenticatedSession: vi.fn(),
+  signOut: vi.fn(),
   getAuthenticatedProfile: vi.fn(),
   saveAuthenticatedStudentProfile: vi.fn(),
   updateAccountPassword: vi.fn(),
@@ -12,6 +13,7 @@ const profileMocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/supabase/auth", () => ({
   getAuthenticatedSession: profileMocks.getAuthenticatedSession,
+  signOut: profileMocks.signOut,
   updateAccountPassword: profileMocks.updateAccountPassword,
   requestAccountEmailChange: profileMocks.requestAccountEmailChange,
   confirmAccountEmailChange: profileMocks.confirmAccountEmailChange,
@@ -20,6 +22,10 @@ vi.mock("@/lib/supabase/auth", () => ({
 vi.mock("@/lib/supabase/profile", () => ({
   getAuthenticatedProfile: profileMocks.getAuthenticatedProfile,
   saveAuthenticatedStudentProfile: profileMocks.saveAuthenticatedStudentProfile,
+}));
+
+const routerMocks = vi.hoisted(() => ({
+  navigate: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -37,6 +43,7 @@ vi.mock("@tanstack/react-router", () => ({
     </a>
   ),
   useRouterState: () => "/dashboard",
+  useNavigate: () => routerMocks.navigate,
 }));
 
 import { AppShell } from "@/components/app-shell";
@@ -60,6 +67,9 @@ describe("AppShell student profile", () => {
     setActiveUserId("profile-student");
     saveStudent(initialStudent);
     profileMocks.getAuthenticatedSession.mockResolvedValue(null);
+    profileMocks.signOut.mockReset();
+    profileMocks.signOut.mockResolvedValue({ error: null });
+    routerMocks.navigate.mockReset();
     profileMocks.getAuthenticatedProfile.mockReset();
     profileMocks.saveAuthenticatedStudentProfile.mockReset();
     profileMocks.updateAccountPassword.mockReset();
@@ -140,6 +150,39 @@ describe("AppShell student profile", () => {
     await waitFor(() => expect(getStudent()).toMatchObject(remoteStudent));
     fireEvent.click(screen.getByRole("button", { name: "Open student profile" }));
     expect(await screen.findByLabelText("Full name")).toHaveValue("Jordan Saved");
+  });
+
+  it("signs out from the profile panel and redirects to auth", async () => {
+    profileMocks.getAuthenticatedSession.mockResolvedValue({ id: "profile-student" });
+    let finishSignOut: (() => void) | undefined;
+    profileMocks.signOut.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishSignOut = () => resolve({ error: null });
+        }),
+    );
+    render(
+      <AppShell>
+        <p>Dashboard content</p>
+      </AppShell>,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Open student profile" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Log out" }));
+    const loggingOutButton = screen.getByRole("button", { name: "Logging out…" });
+    expect(loggingOutButton).toBeDisabled();
+    fireEvent.click(loggingOutButton);
+    expect(profileMocks.signOut).toHaveBeenCalledOnce();
+    finishSignOut?.();
+
+    await waitFor(() => {
+      expect(profileMocks.signOut).toHaveBeenCalledOnce();
+      expect(routerMocks.navigate).toHaveBeenCalledWith({
+        to: "/auth",
+        search: { intent: "login" },
+      });
+    });
+    expect(screen.queryByRole("dialog", { name: "Student profile" })).not.toBeInTheDocument();
   });
 
   it("persists profile edits to the authenticated profile service", async () => {

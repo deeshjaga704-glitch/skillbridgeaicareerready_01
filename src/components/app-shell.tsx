@@ -1,10 +1,11 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   Camera,
   ChevronDown,
   Eye,
   EyeOff,
+  LogOut,
   Menu,
   Moon,
   Sun,
@@ -49,6 +50,7 @@ import {
   confirmAccountEmailChange,
   getAuthenticatedSession,
   requestAccountEmailChange,
+  signOut,
   updateAccountPassword,
 } from "@/lib/supabase/auth";
 import { getAuthenticatedProfile, saveAuthenticatedStudentProfile } from "@/lib/supabase/profile";
@@ -56,6 +58,7 @@ import {
   computeReadiness,
   getConnections,
   getDailyProofSprintState,
+  getActiveUserId,
   getLocalPublicPassportSlug,
   getRecords,
   getSkills,
@@ -201,10 +204,12 @@ async function resizeAvatarImage(file: File): Promise<string> {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
   const [profileOpen, setProfileOpen] = useState(false);
   const [student, setStudent] = useState<Student | null>(null);
   const [accountUser, setAccountUser] =
     useState<Awaited<ReturnType<typeof getAuthenticatedSession>>>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
@@ -307,6 +312,25 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isGoogleOnlyAccount = accountUser?.app_metadata?.provider === "google" && !emailIdentity;
   const hasPassword = accountUser?.user_metadata?.has_password === true;
   const currentEmail = accountUser?.email ?? profileForm.email ?? "";
+  const hasActiveSession = Boolean(accountUser || getActiveUserId());
+
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await signOut();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "We couldn't reach the sign-out service.",
+      );
+    } finally {
+      setAccountUser(null);
+      setProfileOpen(false);
+      setLoggingOut(false);
+      toast.success("Signed out");
+      void navigate({ to: "/auth", search: { intent: "login" } });
+    }
+  };
 
   const handlePasswordChange = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -1012,6 +1036,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                       Edit full onboarding setup
                     </Link>
                   </section>
+                  {hasActiveSession && (
+                    <div className="border-t border-border/60 pt-4">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="rounded-full text-destructive hover:text-destructive"
+                        onClick={() => void handleLogout()}
+                        disabled={loggingOut}
+                      >
+                        <LogOut aria-hidden="true" className="h-4 w-4" />
+                        {loggingOut ? "Logging out…" : "Log out"}
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </DialogContent>
             </Dialog>

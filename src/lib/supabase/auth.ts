@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import { setActiveUserId } from "../skillbridge-store";
+import { clearSupabaseAuthCookies } from "./browser-cookies";
 
 export type AuthIntent = "login" | "onboarding";
 
@@ -166,9 +167,14 @@ export async function exchangeOAuthCallbackCode(code: string) {
 }
 
 export async function signOut() {
-  const result = await supabase.auth.signOut();
-  setActiveUserId(null);
-  return result;
+  try {
+    const result = await supabase.auth.signOut();
+    if (result.error) throw result.error;
+    return result;
+  } finally {
+    setActiveUserId(null);
+    if (typeof document !== "undefined") clearSupabaseAuthCookies(document);
+  }
 }
 
 export async function getCurrentUser() {
