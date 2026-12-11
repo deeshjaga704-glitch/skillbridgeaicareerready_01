@@ -15,7 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { exchangeOAuthCallbackCode, getAuthenticatedSession } from "@/lib/supabase/auth";
-import { ensureOAuthStudentProfile, sanitizeLegacyAvatarMetadata } from "@/lib/supabase/profile";
+import { ensureOAuthStudentProfile } from "@/lib/supabase/profile";
 
 const PUBLIC_PATHS = [
   "/",
@@ -212,7 +212,6 @@ function OAuthCallbackHandler() {
           throw new Error("OAuth provider returned an incomplete sign-in response.");
         }
         const user = await exchangeOAuthCallbackCode(code);
-        await sanitizeLegacyAvatarMetadata(user);
         const isNewProfile = await ensureOAuthStudentProfile(user);
         await navigate({
           to: isNewProfile ? "/onboarding" : "/dashboard",

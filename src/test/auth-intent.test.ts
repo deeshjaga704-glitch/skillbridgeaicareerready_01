@@ -55,6 +55,7 @@ import {
   updateAccountPassword,
   verifyEmailCode,
 } from "@/lib/supabase/auth";
+import { getStudent } from "@/lib/skillbridge-store";
 import { Route as AuthRoute } from "@/routes/auth";
 
 beforeEach(() => {
@@ -104,6 +105,30 @@ describe("email authentication flow", () => {
     });
     expect(mockAuth.updateUser).toHaveBeenCalledWith({ data: { has_password: true } });
     expect(mockAuth.signInWithOtp).not.toHaveBeenCalled();
+  });
+
+  it("caches a legacy data-URI avatar and removes it from auth metadata after sign-in", async () => {
+    const avatarUrl = `data:image/jpeg;base64,${"a".repeat(600)}`;
+    mockAuth.signInWithPassword.mockResolvedValue({
+      data: {
+        user: {
+          id: "avatar-user",
+          email: "qa@example.com",
+          created_at: "2026-01-01T00:00:00.000Z",
+          user_metadata: {
+            name: "Jordan Rivera",
+            avatar_url: avatarUrl,
+            has_password: true,
+          },
+        },
+      },
+      error: null,
+    });
+
+    await signInWithPassword("qa@example.com", "password123");
+
+    expect(getStudent()?.avatarUrl).toBe(avatarUrl);
+    expect(mockAuth.updateUser).toHaveBeenCalledWith({ data: { avatar_url: null } });
   });
 
   it("verifies signup OTPs only with the signup type", async () => {

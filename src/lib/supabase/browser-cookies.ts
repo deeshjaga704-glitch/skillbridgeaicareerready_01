@@ -159,6 +159,29 @@ export function clearSupabaseAuthCookies(documentRef: Document): number {
   return names.size;
 }
 
+export function clearAllSupabaseAuthCookies(documentRef?: Document): number {
+  const targetDocument = documentRef ?? (typeof document === "undefined" ? undefined : document);
+  if (!targetDocument) return 0;
+
+  const names = new Set(
+    parseCookieHeader(targetDocument.cookie)
+      .filter(({ name }) => /^sb-/.test(name))
+      .map(({ name }) => name),
+  );
+  const options = {
+    ...deletionOptions({}, targetDocument.location.protocol === "https:"),
+    domain: targetDocument.location.hostname,
+  };
+
+  for (const name of names) {
+    expireCookie(targetDocument, name);
+    if (targetDocument.location.hostname) {
+      targetDocument.cookie = serializeCookieHeader(name, "", options);
+    }
+  }
+  return names.size;
+}
+
 export function clearSkillBridgeCookies(documentRef: Document): number {
   const names = new Set(
     parseCookieHeader(documentRef.cookie)

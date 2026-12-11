@@ -1,6 +1,12 @@
+import type { User } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
-import { setActiveUserId } from "../skillbridge-store";
-import { clearSupabaseAuthCookies } from "./browser-cookies";
+import {
+  getStudent,
+  isValidStudentAvatarDataUrl,
+  saveStudent,
+  setActiveUserId,
+} from "../skillbridge-store";
+import { clearAllSupabaseAuthCookies } from "./browser-cookies";
 
 export type AuthIntent = "login" | "onboarding";
 
@@ -36,6 +42,41 @@ export function hasCompleteOnboardingProfile(profile: OnboardingProfileDetails |
   );
 }
 
+export async function sanitizeLegacyAvatarMetadata(user: User): Promise<User> {
+  const avatarUrl = user.user_metadata?.avatar_url;
+  if (typeof avatarUrl !== "string" || avatarUrl.length <= 512 || !/^data:/i.test(avatarUrl)) {
+    return user;
+  }
+
+  setActiveUserId(user.id);
+  if (isValidStudentAvatarDataUrl(avatarUrl)) {
+    const metadata = user.user_metadata ?? {};
+    const student = getStudent() ?? {
+      name:
+        (typeof metadata.name === "string" && metadata.name) ||
+        (typeof metadata.full_name === "string" && metadata.full_name) ||
+        user.email ||
+        "",
+      email: user.email ?? undefined,
+      yearOfStudy: typeof metadata.education_level === "string" ? metadata.education_level : "",
+      targetRole:
+        (typeof metadata.target_role === "string" && metadata.target_role) ||
+        (typeof metadata.role === "string" && metadata.role) ||
+        "",
+      bio: typeof metadata.bio === "string" ? metadata.bio : "",
+      createdAt: user.created_at,
+    };
+    saveStudent({ ...student, avatarUrl });
+  }
+
+  const { error } = await supabase.auth.updateUser({ data: { avatar_url: null } });
+  if (error) throw error;
+  return {
+    ...user,
+    user_metadata: { ...user.user_metadata, avatar_url: null },
+  };
+}
+
 export async function getAuthenticatedSession() {
   const {
     data: { user },
@@ -53,10 +94,11 @@ export async function getAuthenticatedSession() {
   }
 
   setActiveUserId(user?.id ?? null);
-  return user;
+  return user ? await sanitizeLegacyAvatarMetadata(user) : user;
 }
 
 export async function signUp(email: string, password: string) {
+  clearAllSupabaseAuthCookies();
   return await supabase.auth.signUp({
     email,
     password,
@@ -65,6 +107,7 @@ export async function signUp(email: string, password: string) {
 }
 
 export async function signInWithPassword(email: string, password: string) {
+  clearAllSupabaseAuthCookies();
   const result = await supabase.auth.signInWithPassword({
     email,
     password,
@@ -72,7 +115,10 @@ export async function signInWithPassword(email: string, password: string) {
   if (result.error) return result;
 
   const user = result.data.user;
-  if (user) setActiveUserId(user.id);
+  if (user) {
+    setActiveUserId(user.id);
+    await sanitizeLegacyAvatarMetadata(user);
+  }
   if (user?.user_metadata?.has_password !== true) {
     const { error } = await supabase.auth.updateUser({ data: { has_password: true } });
     if (error) throw error;
@@ -85,7 +131,27 @@ export async function resendEmailOtp(email: string) {
 }
 
 export async function verifyEmailCode(email: string, token: string) {
-  return await supabase.auth.verifyOtp({ email, token, type: "signup" });
+  clearAllSupabaseAuthCookies();
+  const result = await supabase.auth.verifyOtp({ email, token, type: "signup" });
+  if (!result.error && result.data.user) {
+    setActiveUserId(result.data.user.id);
+    await sanitizeLegacyAvatarMetadata(result.data.user);
+  }
+  return result;
+}
+
+export async function signInWithOtp(
+  credentials: Parameters<typeof supabase.auth.signInWithOtp>[0],
+) {
+  clearAllSupabaseAuthCookies();
+  return await supabase.auth.signInWithOtp(credentials);
+}
+
+export async function signInWithOAuth(
+  credentials: Parameters<typeof supabase.auth.signInWithOAuth>[0],
+) {
+  clearAllSupabaseAuthCookies();
+  return await supabase.auth.signInWithOAuth(credentials);
 }
 
 export async function updateAccountPassword(currentPassword: string, newPassword: string) {
@@ -163,7 +229,7 @@ export async function exchangeOAuthCallbackCode(code: string) {
   if (!user) throw new Error("OAuth sign-in did not return an authenticated user.");
 
   setActiveUserId(user.id);
-  return user;
+  return await sanitizeLegacyAvatarMetadata(user);
 }
 
 export async function signOut() {
@@ -173,7 +239,7 @@ export async function signOut() {
     return result;
   } finally {
     setActiveUserId(null);
-    if (typeof document !== "undefined") clearSupabaseAuthCookies(document);
+    clearAllSupabaseAuthCookies();
   }
 }
 

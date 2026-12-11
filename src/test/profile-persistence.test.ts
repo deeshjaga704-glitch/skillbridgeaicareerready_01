@@ -24,7 +24,7 @@ import {
   saveAuthenticatedClaimedSkills,
   saveAuthenticatedStudentProfile,
 } from "@/lib/supabase/profile";
-import { getSkills, getStudent, setActiveUserId } from "@/lib/skillbridge-store";
+import { getSkills, getStudent, saveStudent, setActiveUserId } from "@/lib/skillbridge-store";
 
 const authenticatedUser = {
   id: "user-1",
@@ -101,6 +101,7 @@ describe("authenticated profile persistence", () => {
   });
 
   it("hydrates profile details and the saved photo from the authenticated account", async () => {
+    const avatarUrl = `data:image/jpeg;base64,${"a".repeat(600)}`;
     const profileMaybeSingle = vi.fn().mockResolvedValue({
       data: {
         id: "student-1",
@@ -124,7 +125,14 @@ describe("authenticated profile persistence", () => {
     const goalSelect = vi.fn().mockReturnValue({ eq: goalStudentEq });
     mocks.getAuthenticatedSession.mockResolvedValue({
       ...authenticatedUser,
-      user_metadata: { avatar_url: "data:image/jpeg;base64,aGVsbG8=" },
+      user_metadata: { avatar_url: avatarUrl },
+    });
+    saveStudent({
+      name: "Jordan Rivera",
+      yearOfStudy: "Senior",
+      targetRole: "Platform Engineer",
+      avatarUrl,
+      createdAt: authenticatedUser.created_at,
     });
     mocks.from.mockImplementation((table: string) =>
       table === "student_profiles" ? { select: profileSelect } : { select: goalSelect },
@@ -137,19 +145,17 @@ describe("authenticated profile persistence", () => {
       yearOfStudy: "Senior",
       targetRole: "Platform Engineer",
       bio: "Backend developer",
-      avatarUrl: "data:image/jpeg;base64,aGVsbG8=",
+      avatarUrl,
     });
-    expect(getStudent()?.avatarUrl).toBe("data:image/jpeg;base64,aGVsbG8=");
-    expect(mocks.updateUser).toHaveBeenCalledWith({
-      data: { avatar_url: null, avatarUrl: null },
-    });
+    expect(getStudent()?.avatarUrl).toBe(avatarUrl);
+    expect(mocks.updateUser).not.toHaveBeenCalled();
 
     mocks.getAuthenticatedSession.mockResolvedValue({
       ...authenticatedUser,
       user_metadata: {},
     });
     const refreshedResult = await getAuthenticatedProfile();
-    expect(refreshedResult.student?.avatarUrl).toBe("data:image/jpeg;base64,aGVsbG8=");
+    expect(refreshedResult.student?.avatarUrl).toBe(avatarUrl);
   });
 
   it("initializes a minimal profile for a new OAuth user with no profile row", async () => {

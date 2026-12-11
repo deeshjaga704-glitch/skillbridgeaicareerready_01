@@ -100,16 +100,6 @@ function compactAuthMetadata(
   return result;
 }
 
-function hasUnsafeAuthMetadata(metadata: Record<string, unknown>): boolean {
-  return Object.entries(metadata).some(([key, value]) => {
-    if ((key === "avatar_url" || key === "avatarUrl") && value !== null) return true;
-    if (typeof value === "string") {
-      return isBase64DataUrl(value) || value.length > MAX_AUTH_METADATA_VALUE_LENGTH;
-    }
-    return value !== null && typeof value === "object";
-  });
-}
-
 function jsonNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
@@ -639,8 +629,6 @@ export async function getAuthenticatedProfile(): Promise<{
     throw new Error("Please sign in to load your profile.");
   }
 
-  await sanitizeLegacyAvatarMetadata(user);
-
   const { data: profile, error: profileError } = await supabase
     .from("student_profiles")
     .select("id, name, education_level, current_job_role, bio")
@@ -705,37 +693,6 @@ export async function getAuthenticatedProfile(): Promise<{
     user,
     student,
   };
-}
-
-export async function sanitizeLegacyAvatarMetadata(
-  user: NonNullable<Awaited<ReturnType<typeof getAuthenticatedSession>>>,
-): Promise<void> {
-  const metadata: Record<string, unknown> = user.user_metadata ?? {};
-  const legacyAvatarValues = [metadata.avatar_url, metadata.avatarUrl].filter(
-    (value): value is string => typeof value === "string" && /^data:image\//i.test(value),
-  );
-  if (!hasUnsafeAuthMetadata(metadata)) return;
-
-  setActiveUserId(user.id);
-  const avatarUrl = legacyAvatarValues.find(isValidStudentAvatarDataUrl);
-  const cachedStudent = getStudent();
-  if (avatarUrl) {
-    const name = jsonString(metadata.name) ?? jsonString(metadata.full_name) ?? user.email ?? "";
-    const student = cachedStudent ?? {
-      name,
-      email: user.email,
-      yearOfStudy: jsonString(metadata.education_level) ?? "",
-      targetRole: jsonString(metadata.target_role) ?? jsonString(metadata.role) ?? "",
-      bio: jsonString(metadata.bio) ?? "",
-      createdAt: user.created_at,
-    };
-    if (student.name) saveStudent({ ...student, avatarUrl });
-  }
-
-  const { error } = await supabase.auth.updateUser({
-    data: compactAuthMetadata(metadata),
-  });
-  if (error) throw error;
 }
 
 export async function ensureOAuthStudentProfile(

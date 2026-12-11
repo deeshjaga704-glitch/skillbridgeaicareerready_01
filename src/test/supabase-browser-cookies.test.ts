@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   hasOversizedCookieHeader,
   clearSupabaseAuthCookies,
+  clearAllSupabaseAuthCookies,
   createBrowserSupabaseCookieAdapter,
   hasOversizedSupabaseAuthCookies,
   planSupabaseCookieWrites,
@@ -45,6 +46,35 @@ describe("Supabase browser auth cookies", () => {
 
     expect(clearSupabaseAuthCookies(document)).toBe(2);
     expect(hasOversizedSupabaseAuthCookies(document)).toBe(false);
+  });
+
+  it("expires every Supabase cookie chunk and auth cookie regardless of value size", () => {
+    const cookieNames = [
+      "sb-project-auth-token",
+      "sb-project-auth-token.0",
+      "sb-project-auth-token.1",
+      "sb-project-auth-token.2",
+      "sb-project-auth-token-code-verifier",
+      "sb-other-session",
+    ];
+    for (const [index, name] of cookieNames.entries()) {
+      document.cookie = `${name}=${"x".repeat(index === 2 ? 2400 : 80)}; Path=/`;
+    }
+    document.cookie = "skillbridge_preference=keep; Path=/";
+
+    const cookieSetter = vi.spyOn(document, "cookie", "set");
+    expect(clearAllSupabaseAuthCookies()).toBe(cookieNames.length);
+
+    const deletions = cookieSetter.mock.calls.map(([value]) => value);
+    for (const name of cookieNames) {
+      expect(document.cookie).not.toContain(name);
+      const deletion = deletions.find((value) => value.startsWith(`${name}=`));
+      expect(deletion).toContain("Path=/");
+      expect(deletion).toContain("Max-Age=0");
+      expect(deletion).toContain("Expires=Thu, 01 Jan 1970 00:00:00 GMT");
+    }
+    expect(document.cookie).toContain("skillbridge_preference=keep");
+    cookieSetter.mockRestore();
   });
 
   it("normalizes all cookie writes and stale-chunk deletions to the root path and lax mode", () => {
