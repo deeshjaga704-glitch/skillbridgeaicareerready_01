@@ -474,27 +474,40 @@ function MockInterviewPage() {
       <div className="space-y-6 pb-8">
         <header className="portal-obsidian portal-frame relative isolate overflow-hidden rounded-3xl p-5 shadow-sm sm:p-8">
           <EditorialRibbonAccent className="h-36 w-full max-w-4xl opacity-30" />
-          <div className="relative z-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-            <div className="max-w-3xl space-y-4">
+          <div className="relative z-10 grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(340px,0.85fr)] lg:items-center">
+            <div className="max-w-2xl space-y-4">
               <p className="editorial-pill font-mono text-[10px] font-bold uppercase tracking-[0.15em]">
                 LIVE HR CONVERSATION / RECRUITER SIMULATOR
               </p>
               <div>
-                <h1 className="editorial-display text-slate-50">AI HR Mock Interview</h1>
+                <h1 className="editorial-display text-balance text-slate-50">
+                  AI HR Mock Interview
+                </h1>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
                   A relaxed, adaptive conversation grounded in your verified work. Answer naturally,
                   ask a question whenever you need, and explore the topics that matter to you.
                 </p>
               </div>
+              <div className="flex flex-wrap items-center gap-2.5 border-t border-slate-500/40 pt-4">
+                <span className="glass-pill rounded-full px-3 py-1.5 text-xs font-semibold text-slate-50">
+                  {verifiedSkills.length} verified skills
+                </span>
+                <span className="glass-pill rounded-full px-3 py-1.5 text-xs font-semibold text-slate-50">
+                  {verifiedRecords.length} verified artifacts
+                </span>
+                <span className="glass-pill rounded-full px-3 py-1.5 text-xs font-semibold text-slate-50">
+                  Natural conversation · no question script
+                </span>
+              </div>
             </div>
-            <div className="grid gap-2 sm:grid-cols-2 lg:min-w-[26rem]">
-              <label className="glass-pill flex min-w-0 items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-xs font-semibold text-slate-50">
-                <span className="shrink-0">Target role</span>
+            <div className="glass-card flex w-full min-w-0 flex-col gap-3 rounded-2xl border p-4">
+              <label className="glass-pill flex min-w-0 flex-col items-start gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-50">
+                <span>Target role</span>
                 <select
                   aria-label="Target role"
                   value={targetRole}
                   onChange={(event) => setTargetRole(event.currentTarget.value)}
-                  className="min-w-0 max-w-[68%] cursor-pointer bg-transparent text-right text-slate-50 outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                  className="w-full min-w-0 cursor-pointer bg-transparent text-left text-slate-50 outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
                 >
                   {roleOptions.map((role) => (
                     <option key={role} value={role} className="bg-slate-950 text-slate-50">
@@ -503,13 +516,13 @@ function MockInterviewPage() {
                   ))}
                 </select>
               </label>
-              <label className="glass-pill flex min-w-0 items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-xs font-semibold text-slate-50">
-                <span className="shrink-0">Recruiter vibe</span>
+              <label className="glass-pill flex min-w-0 flex-col items-start gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-50">
+                <span>Recruiter vibe</span>
                 <select
                   aria-label="Recruiter vibe"
                   value={recruiterVibe}
                   onChange={(event) => setRecruiterVibe(event.currentTarget.value as RecruiterVibe)}
-                  className="min-w-0 max-w-[70%] cursor-pointer bg-transparent text-right text-slate-50 outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                  className="w-full min-w-0 cursor-pointer bg-transparent text-left text-slate-50 outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
                 >
                   {RECRUITER_VIBES.map((vibe) => (
                     <option key={vibe} value={vibe} className="bg-slate-950 text-slate-50">
@@ -519,17 +532,6 @@ function MockInterviewPage() {
                 </select>
               </label>
             </div>
-          </div>
-          <div className="relative z-10 mt-5 flex flex-wrap gap-2 border-t border-slate-500/40 pt-4">
-            <span className="glass-pill rounded-full px-3 py-1.5 text-xs font-semibold text-slate-50">
-              {verifiedSkills.length} verified skills
-            </span>
-            <span className="glass-pill rounded-full px-3 py-1.5 text-xs font-semibold text-slate-50">
-              {verifiedRecords.length} verified artifacts
-            </span>
-            <span className="glass-pill rounded-full px-3 py-1.5 text-xs font-semibold text-slate-50">
-              Natural conversation · no question script
-            </span>
           </div>
         </header>
 
