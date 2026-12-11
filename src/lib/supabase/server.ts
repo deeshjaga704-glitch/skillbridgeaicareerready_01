@@ -78,7 +78,7 @@ export function createServerSupabaseClient() {
         currentCookies = currentCookies.filter(({ name }) => !expiredNames.has(name));
         if (totalLength >= MAX_COOKIE_HEADER_LENGTH) {
           console.warn(
-            "[SkillBridge cookies] SSR request Cookie header exceeded the 4 KB budget; app-owned cookies were expired.",
+            `[SkillBridge cookies] SSR request Cookie header exceeded the ${MAX_COOKIE_HEADER_LENGTH}-byte budget; Supabase auth cookies were expired.`,
           );
         }
         return currentCookies;

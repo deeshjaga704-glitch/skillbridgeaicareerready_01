@@ -131,6 +131,7 @@ vi.mock("sonner", () => ({
 
 import { AppShell } from "@/components/app-shell";
 import { ResumeSkillExtraction } from "@/components/resume-skill-extraction";
+import { MAX_COOKIE_HEADER_LENGTH } from "@/lib/supabase/browser-cookies";
 import { Route as CampusRoute } from "@/routes/campus";
 import { Route as DashboardRoute } from "@/routes/dashboard";
 import { Route as JobsRoute } from "@/routes/jobs";
@@ -365,7 +366,7 @@ describe("black-box end-to-end safeguards", () => {
     const profileTrigger = await screen.findByRole("button", { name: "Open student profile" });
     expect(within(profileTrigger).getByRole("img", { name: "Profile photo" })).toBeVisible();
     expect(document.cookie).toContain("sb-project-auth-token=");
-    expect(new TextEncoder().encode(document.cookie).length).toBeLessThan(4 * 1024);
+    expect(new TextEncoder().encode(document.cookie).length).toBeLessThan(MAX_COOKIE_HEADER_LENGTH);
   });
 
   it("allows an OTP account with has_password false to set a password without a current-password field", async () => {

@@ -74,9 +74,9 @@ describe("server Supabase authentication", () => {
     );
   });
 
-  it("expires app-owned cookies when the combined incoming Cookie header exceeds 4 KB", async () => {
+  it("expires Supabase cookies when the combined incoming Cookie header exceeds 12 KB", async () => {
     getCookies.mockReturnValue({
-      "sb-project-auth-token": "x".repeat(4_100),
+      "sb-project-auth-token": "x".repeat(12_300),
       sidebar_state: "true",
     });
     const { createServerSupabaseClient } = await import("@/lib/supabase/server");
@@ -84,17 +84,13 @@ describe("server Supabase authentication", () => {
     createServerSupabaseClient();
     const options = createServerClient.mock.calls[createServerClient.mock.calls.length - 1]?.[2];
 
-    expect(options?.cookies.getAll()).toEqual([]);
+    expect(options?.cookies.getAll()).toEqual([{ name: "sidebar_state", value: "true" }]);
     expect(setCookie).toHaveBeenCalledWith(
       "sb-project-auth-token",
       "",
       expect.objectContaining({ path: "/", sameSite: "lax", maxAge: 0 }),
     );
-    expect(setCookie).toHaveBeenCalledWith(
-      "sidebar_state",
-      "",
-      expect.objectContaining({ path: "/", sameSite: "lax", maxAge: 0 }),
-    );
+    expect(setCookie).not.toHaveBeenCalledWith("sidebar_state", "", expect.anything());
   });
 
   it("normalizes Supabase cookie writes and drops custom or oversized response headers", async () => {

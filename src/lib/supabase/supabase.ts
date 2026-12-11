@@ -1,6 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 import {
-  clearSkillBridgeCookies,
+  clearAllSupabaseAuthCookies,
   createBrowserSupabaseCookieAdapter,
   hasOversizedCookieHeader,
   hasOversizedSupabaseAuthCookies,
@@ -24,9 +24,9 @@ if (typeof document !== "undefined") {
     Boolean(browserCookies?.detectedUnsafeCookies());
   if (unsafeCookieHeader) {
     console.warn(
-      "[SkillBridge cookies] Clearing oversized app cookies before any auth request is made.",
+      "[SkillBridge cookies] Clearing oversized Supabase auth cookies before any auth request is made.",
     );
-    clearSkillBridgeCookies(document);
+    clearAllSupabaseAuthCookies(document);
   }
 }
 

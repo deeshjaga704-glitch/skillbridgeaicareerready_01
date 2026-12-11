@@ -1,19 +1,28 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   hasOversizedCookieHeader,
   clearSupabaseAuthCookies,
   clearAllSupabaseAuthCookies,
   createBrowserSupabaseCookieAdapter,
   hasOversizedSupabaseAuthCookies,
+  MAX_COOKIE_HEADER_LENGTH,
   planSupabaseCookieWrites,
 } from "@/lib/supabase/browser-cookies";
+import { getStudent } from "@/lib/skillbridge-store";
 
 describe("Supabase browser auth cookies", () => {
   beforeEach(() => {
+    localStorage.clear();
     for (const cookie of document.cookie.split(";")) {
       const [name] = cookie.trim().split("=");
       if (name) document.cookie = `${name}=; Path=/; Max-Age=0`;
     }
+  });
+
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it("expires old higher-index chunks when a smaller token is written", () => {
@@ -38,13 +47,49 @@ describe("Supabase browser auth cookies", () => {
     expect(document.cookie).not.toMatch(/sb-project-auth-token\.\d+=/);
   });
 
+  it("replaces oversized legacy chunks with a new session without rejecting the write", () => {
+    const existingCookies = [0, 1, 2, 3].map((index) => ({
+      name: `sb-project-auth-token.${index}`,
+      value: "x".repeat(3_200),
+    }));
+    const plan = planSupabaseCookieWrites(
+      [{ name: "sb-project-auth-token", value: "fresh-session" }],
+      existingCookies,
+    );
+
+    expect(plan.rejected).toBe(false);
+    expect(plan.cookiesToWrite).toEqual([
+      { name: "sb-project-auth-token", value: "fresh-session" },
+    ]);
+    expect(plan.cookiesToExpire).toEqual(
+      expect.arrayContaining(existingCookies.map(({ name }) => name)),
+    );
+  });
+
+  it("allows contiguous higher-index chunks within the expanded cookie budget", () => {
+    const plan = planSupabaseCookieWrites(
+      [0, 1, 2].map((index) => ({
+        name: `sb-project-auth-token.${index}`,
+        value: `chunk-${index}`,
+      })),
+      [],
+    );
+
+    expect(plan.rejected).toBe(false);
+    expect(plan.cookiesToWrite.map(({ name }) => name)).toEqual([
+      "sb-project-auth-token.0",
+      "sb-project-auth-token.1",
+      "sb-project-auth-token.2",
+    ]);
+  });
+
   it("clears oversized Supabase auth cookies at startup", () => {
-    for (let index = 0; index < 2; index += 1) {
+    for (let index = 0; index < 4; index += 1) {
       document.cookie = `sb-project-auth-token.${index}=${"x".repeat(3200)}; Path=/`;
     }
     expect(hasOversizedSupabaseAuthCookies(document)).toBe(true);
 
-    expect(clearSupabaseAuthCookies(document)).toBe(2);
+    expect(clearSupabaseAuthCookies(document)).toBe(4);
     expect(hasOversizedSupabaseAuthCookies(document)).toBe(false);
   });
 
@@ -75,6 +120,45 @@ describe("Supabase browser auth cookies", () => {
     }
     expect(document.cookie).toContain("skillbridge_preference=keep");
     cookieSetter.mockRestore();
+  });
+
+  it("caches a legacy avatar before deferring the auth cookie write", () => {
+    vi.useFakeTimers();
+    const avatarUrl = `data:image/jpeg;base64,${"a".repeat(600)}`;
+    localStorage.setItem(
+      "sb-project-auth-token-user",
+      JSON.stringify({
+        user: {
+          id: "cookie-avatar-user",
+          email: "student@example.com",
+          created_at: "2026-01-01T00:00:00.000Z",
+          user_metadata: { name: "Jordan Rivera", avatar_url: avatarUrl },
+        },
+      }),
+    );
+    const adapter = createBrowserSupabaseCookieAdapter(document);
+
+    adapter.setAll(
+      [
+        {
+          name: "sb-project-auth-token",
+          value: "temporary-session-token",
+          options: { path: "/", maxAge: 60 },
+        },
+      ],
+      {},
+    );
+
+    expect(getStudent()?.avatarUrl).toBe(avatarUrl);
+    expect(document.cookie).not.toContain("sb-project-auth-token=");
+    expect(adapter.getAll()).toContainEqual({
+      name: "sb-project-auth-token",
+      value: "temporary-session-token",
+    });
+    expect(
+      JSON.parse(localStorage.getItem("sb-project-auth-token-user") ?? "{}").user.user_metadata,
+    ).toEqual({ name: "Jordan Rivera", avatar_url: null });
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
   });
 
   it("normalizes all cookie writes and stale-chunk deletions to the root path and lax mode", () => {
@@ -110,12 +194,12 @@ describe("Supabase browser auth cookies", () => {
     cookieSetter.mockRestore();
   });
 
-  it("rejects a cookie write that would reach the 4 KB total header limit", () => {
+  it("rejects a new cookie that exceeds the 12 KB request-header budget", () => {
     const plan = planSupabaseCookieWrites(
       [
         {
           name: "sb-project-auth-token",
-          value: "x".repeat(6 * 1024),
+          value: "x".repeat(MAX_COOKIE_HEADER_LENGTH),
         },
       ],
       [{ name: "sb-project-auth-token", value: "old-session" }],
@@ -148,15 +232,17 @@ describe("Supabase browser auth cookies", () => {
   it("includes non-Supabase cookies in the combined write budget", () => {
     const plan = planSupabaseCookieWrites(
       [{ name: "sidebar_state", value: "x".repeat(400) }],
-      [{ name: "other_app_cookie", value: "x".repeat(3_800) }],
+      [{ name: "other_app_cookie", value: "x".repeat(11_900) }],
     );
 
     expect(plan.cookiesToWrite).toEqual([]);
     expect(plan.rejected).toBe(true);
   });
 
-  it("warns when the combined browser Cookie header exceeds 3.5 KB", () => {
-    document.cookie = `large_app_cookie=${"x".repeat(3_600)}; Path=/`;
+  it("warns when the combined browser Cookie header exceeds 10 KB", () => {
+    for (const name of ["large_app_cookie_a", "large_app_cookie_b", "large_app_cookie_c"]) {
+      document.cookie = `${name}=${"x".repeat(3_500)}; Path=/`;
+    }
     const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
     expect(hasOversizedCookieHeader(document)).toBe(false);

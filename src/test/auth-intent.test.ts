@@ -8,6 +8,7 @@ const { mockAuth, mockRoute, mockProfile } = vi.hoisted(() => ({
     signUp: vi.fn(),
     signInWithPassword: vi.fn(),
     signInWithOtp: vi.fn(),
+    refreshSession: vi.fn(),
     verifyOtp: vi.fn(),
     resend: vi.fn(),
     updateUser: vi.fn(),
@@ -63,6 +64,7 @@ beforeEach(() => {
   mockRoute.intent = "onboarding";
   mockAuth.getUser.mockResolvedValue({ data: { user: null }, error: null });
   mockAuth.updateUser.mockResolvedValue({ error: null });
+  mockAuth.refreshSession.mockResolvedValue({ data: { session: null, user: null }, error: null });
   mockProfile.ensureOAuthStudentProfile.mockResolvedValue(false);
   mockProfile.getAuthenticatedOnboardingProfile.mockResolvedValue({
     name: "Jordan Rivera",
@@ -129,6 +131,7 @@ describe("email authentication flow", () => {
 
     expect(getStudent()?.avatarUrl).toBe(avatarUrl);
     expect(mockAuth.updateUser).toHaveBeenCalledWith({ data: { avatar_url: null } });
+    expect(mockAuth.refreshSession).toHaveBeenCalledOnce();
   });
 
   it("verifies signup OTPs only with the signup type", async () => {

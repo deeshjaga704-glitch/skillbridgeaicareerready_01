@@ -856,6 +856,43 @@ export function saveStudent(student: Student) {
   }
 }
 
+export function cacheLegacyStudentAvatarFromAuthUser(user: {
+  id: string;
+  email?: string | null;
+  created_at: string;
+  user_metadata?: Record<string, unknown> | null;
+}): string | null {
+  const avatarUrl = user.user_metadata?.avatar_url;
+  if (
+    typeof avatarUrl !== "string" ||
+    (avatarUrl.length <= 512 && !/^data:image\//i.test(avatarUrl))
+  ) {
+    return null;
+  }
+
+  setActiveUserId(user.id);
+  if (isValidStudentAvatarDataUrl(avatarUrl)) {
+    const metadata = user.user_metadata ?? {};
+    const student = getStudent() ?? {
+      name:
+        (typeof metadata.name === "string" && metadata.name) ||
+        (typeof metadata.full_name === "string" && metadata.full_name) ||
+        user.email ||
+        "",
+      email: user.email ?? undefined,
+      yearOfStudy: typeof metadata.education_level === "string" ? metadata.education_level : "",
+      targetRole:
+        (typeof metadata.target_role === "string" && metadata.target_role) ||
+        (typeof metadata.role === "string" && metadata.role) ||
+        "",
+      bio: typeof metadata.bio === "string" ? metadata.bio : "",
+      createdAt: user.created_at,
+    };
+    saveStudent({ ...student, avatarUrl });
+  }
+  return avatarUrl;
+}
+
 export function getLocalPublicPassportSlug(): string | null {
   const key = storageKey(PUBLIC_PASSPORT_SLUG_KEY);
   if (typeof window === "undefined") return memoryPassportSlugs.get(key) ?? null;

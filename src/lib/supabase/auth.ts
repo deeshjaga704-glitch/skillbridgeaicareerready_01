@@ -1,11 +1,5 @@
-import type { User } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
-import {
-  getStudent,
-  isValidStudentAvatarDataUrl,
-  saveStudent,
-  setActiveUserId,
-} from "../skillbridge-store";
+import { cacheLegacyStudentAvatarFromAuthUser, setActiveUserId } from "../skillbridge-store";
 import { clearAllSupabaseAuthCookies } from "./browser-cookies";
 
 export type AuthIntent = "login" | "onboarding";
@@ -17,6 +11,16 @@ type OnboardingProfileDetails = {
   bio?: string | null;
   targetRole?: string | null;
 };
+
+export type LegacyAvatarAuthUser = {
+  id: string;
+  email?: string | null;
+  created_at: string;
+  user_metadata?: Record<string, unknown> | null;
+};
+
+const pendingAvatarSanitizations = new Map<string, Promise<void>>();
+const sanitizedAvatarMetadata = new Map<string, string>();
 
 export function authenticatedDestination(intent: string): "/dashboard" | "/onboarding" {
   return intent === "onboarding" ? "/onboarding" : "/dashboard";
@@ -42,35 +46,34 @@ export function hasCompleteOnboardingProfile(profile: OnboardingProfileDetails |
   );
 }
 
-export async function sanitizeLegacyAvatarMetadata(user: User): Promise<User> {
-  const avatarUrl = user.user_metadata?.avatar_url;
-  if (typeof avatarUrl !== "string" || avatarUrl.length <= 512 || !/^data:/i.test(avatarUrl)) {
-    return user;
+export async function sanitizeLegacyAvatarMetadata<T extends LegacyAvatarAuthUser>(
+  user: T,
+): Promise<T> {
+  const avatarUrl = cacheLegacyStudentAvatarFromAuthUser(user);
+  if (!avatarUrl) return user;
+  if (sanitizedAvatarMetadata.get(user.id) === avatarUrl) {
+    return { ...user, user_metadata: { ...user.user_metadata, avatar_url: null } };
   }
 
-  setActiveUserId(user.id);
-  if (isValidStudentAvatarDataUrl(avatarUrl)) {
-    const metadata = user.user_metadata ?? {};
-    const student = getStudent() ?? {
-      name:
-        (typeof metadata.name === "string" && metadata.name) ||
-        (typeof metadata.full_name === "string" && metadata.full_name) ||
-        user.email ||
-        "",
-      email: user.email ?? undefined,
-      yearOfStudy: typeof metadata.education_level === "string" ? metadata.education_level : "",
-      targetRole:
-        (typeof metadata.target_role === "string" && metadata.target_role) ||
-        (typeof metadata.role === "string" && metadata.role) ||
-        "",
-      bio: typeof metadata.bio === "string" ? metadata.bio : "",
-      createdAt: user.created_at,
-    };
-    saveStudent({ ...student, avatarUrl });
+  let pending = pendingAvatarSanitizations.get(user.id);
+  if (!pending) {
+    pending = (async () => {
+      const { error } = await supabase.auth.updateUser({ data: { avatar_url: null } });
+      if (error) throw error;
+      const { error: refreshError } = await supabase.auth.refreshSession();
+      if (refreshError) throw refreshError;
+    })();
+    pendingAvatarSanitizations.set(user.id, pending);
   }
 
-  const { error } = await supabase.auth.updateUser({ data: { avatar_url: null } });
-  if (error) throw error;
+  try {
+    await pending;
+    sanitizedAvatarMetadata.set(user.id, avatarUrl);
+  } finally {
+    if (pendingAvatarSanitizations.get(user.id) === pending) {
+      pendingAvatarSanitizations.delete(user.id);
+    }
+  }
   return {
     ...user,
     user_metadata: { ...user.user_metadata, avatar_url: null },
@@ -239,6 +242,7 @@ export async function signOut() {
     return result;
   } finally {
     setActiveUserId(null);
+    sanitizedAvatarMetadata.clear();
     clearAllSupabaseAuthCookies();
   }
 }
