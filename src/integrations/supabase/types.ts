@@ -452,6 +452,10 @@ export type Database = {
         Args: { signoff_token_input: string };
         Returns: Json;
       };
+      list_skillbridge_students: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
     };
     Enums: {
       [_ in never]: never;
