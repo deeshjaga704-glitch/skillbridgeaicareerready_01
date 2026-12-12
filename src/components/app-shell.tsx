@@ -273,7 +273,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [queueProfileSave]);
 
   useEffect(() => {
-    if (!profileOpen || !accountUser) return;
+    if (!accountUser) {
+      setEmployerRequests(null);
+      return;
+    }
     let active = true;
     setEmployerRequestsError(null);
     listMyEmployerRequests()
@@ -290,7 +293,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [profileOpen, accountUser]);
+  }, [accountUser]);
+
+  const employerRequestCount = employerRequests?.length ?? 0;
 
   const profileForm = student ?? {
     name: "",
@@ -612,21 +617,36 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </span>
                 </div>
                 <DialogTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label="Open student profile"
-                    className="glass-pill grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border border-border/80 bg-background text-xs font-bold text-foreground shadow-sm transition hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    {student?.avatarUrl ? (
-                      <img
-                        src={student.avatarUrl}
-                        alt="Profile photo"
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <span aria-hidden="true">{getStudentInitials(student?.name)}</span>
+                  <span className="relative inline-flex shrink-0">
+                    <button
+                      type="button"
+                      aria-label="Open student profile"
+                      title={
+                        employerRequestCount > 0
+                          ? `${employerRequestCount} employer request${employerRequestCount === 1 ? "" : "s"}`
+                          : undefined
+                      }
+                      className="glass-pill grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border border-border/80 bg-background text-xs font-bold text-foreground shadow-sm transition hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      {student?.avatarUrl ? (
+                        <img
+                          src={student.avatarUrl}
+                          alt="Profile photo"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span aria-hidden="true">{getStudentInitials(student?.name)}</span>
+                      )}
+                    </button>
+                    {employerRequestCount > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground ring-2 ring-background"
+                      >
+                        {employerRequestCount > 9 ? "9+" : employerRequestCount}
+                      </span>
                     )}
-                  </button>
+                  </span>
                 </DialogTrigger>
               </div>
               <DialogContent className="glass-card z-[60] max-h-[88vh] max-w-2xl overflow-y-auto rounded-3xl border p-5 text-foreground shadow-2xl sm:p-7">
