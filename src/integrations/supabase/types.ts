@@ -472,6 +472,10 @@ export type Database = {
         Args: Record<string, never>;
         Returns: Json;
       };
+      mark_employer_requests_seen: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
     };
     Enums: {
       [_ in never]: never;

@@ -91,6 +91,7 @@ export type EmployerRequest = {
   employerEmail: string;
   message: string;
   createdAt: string;
+  seenAt: string | null;
 };
 
 /** Ask one visible student for an intro. The student reads it in their profile panel. */
@@ -125,9 +126,16 @@ export async function listMyEmployerRequests(): Promise<EmployerRequest[]> {
         employerEmail: asString(record.employerEmail),
         message: asString(record.message),
         createdAt: asString(record.createdAt),
+        seenAt: asString(record.seenAt) || null,
       },
     ];
   });
+}
+
+/** Marks every request of the signed-in student as read. */
+export async function markEmployerRequestsSeen(): Promise<void> {
+  const { error } = await supabase.rpc("mark_employer_requests_seen");
+  if (error) throw error;
 }
 
 /** Enrolled students with their verified proof, as shown to employers. */

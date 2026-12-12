@@ -44,7 +44,11 @@ import {
   updateAccountPassword,
 } from "@/lib/supabase/auth";
 import { getAuthenticatedProfile, saveAuthenticatedStudentProfile } from "@/lib/supabase/profile";
-import { listMyEmployerRequests, type EmployerRequest } from "@/lib/supabase/student-directory";
+import {
+  listMyEmployerRequests,
+  markEmployerRequestsSeen,
+  type EmployerRequest,
+} from "@/lib/supabase/student-directory";
 import {
   computeReadiness,
   getConnections,
@@ -295,7 +299,27 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
   }, [accountUser]);
 
-  const employerRequestCount = employerRequests?.length ?? 0;
+  useEffect(() => {
+    if (!profileOpen || !employerRequests) return;
+    if (!employerRequests.some((request) => !request.seenAt)) return;
+    let active = true;
+    markEmployerRequestsSeen()
+      .then(() => {
+        if (!active) return;
+        const seenAt = new Date().toISOString();
+        setEmployerRequests(
+          (current) =>
+            current?.map((request) => (request.seenAt ? request : { ...request, seenAt })) ?? current,
+        );
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [profileOpen, employerRequests]);
+
+  const unseenEmployerRequestCount =
+    employerRequests?.filter((request) => !request.seenAt).length ?? 0;
 
   const profileForm = student ?? {
     name: "",
@@ -622,8 +646,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                       type="button"
                       aria-label="Open student profile"
                       title={
-                        employerRequestCount > 0
-                          ? `${employerRequestCount} employer request${employerRequestCount === 1 ? "" : "s"}`
+                        unseenEmployerRequestCount > 0
+                          ? `${unseenEmployerRequestCount} new employer request${unseenEmployerRequestCount === 1 ? "" : "s"}`
                           : undefined
                       }
                       className="glass-pill grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border border-border/80 bg-background text-xs font-bold text-foreground shadow-sm transition hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -638,12 +662,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                         <span aria-hidden="true">{getStudentInitials(student?.name)}</span>
                       )}
                     </button>
-                    {employerRequestCount > 0 && (
+                    {unseenEmployerRequestCount > 0 && (
                       <span
                         aria-hidden="true"
                         className="pointer-events-none absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground ring-2 ring-background"
                       >
-                        {employerRequestCount > 9 ? "9+" : employerRequestCount}
+                        {unseenEmployerRequestCount > 9 ? "9+" : unseenEmployerRequestCount}
                       </span>
                     )}
                   </span>
@@ -919,6 +943,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                                 >
                                   {request.employerEmail}
                                 </a>
+                              )}
+                              {!request.seenAt && (
+                                <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary">
+                                  New
+                                </span>
                               )}
                               <span className="ml-auto text-xs text-muted-foreground">
                                 {request.createdAt
