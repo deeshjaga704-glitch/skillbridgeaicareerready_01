@@ -629,14 +629,30 @@ export async function getAuthenticatedProfile(): Promise<{
     throw new Error("Please sign in to load your profile.");
   }
 
-  const { data: profile, error: profileError } = await supabase
+  const profileLookup = await supabase
     .from("student_profiles")
-    .select("id, name, education_level, current_job_role, bio")
+    .select("id, name, education_level, current_job_role, bio, avatar_url")
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (profileError) {
-    throw profileError;
+  let profile: {
+    id: string;
+    name: string;
+    education_level: string | null;
+    current_job_role: string | null;
+    bio: string | null;
+    avatar_url?: string | null;
+  } | null = profileLookup.data;
+
+  if (profileLookup.error) {
+    if (!isMissingOptionalColumnError(profileLookup.error)) throw profileLookup.error;
+    const fallbackLookup = await supabase
+      .from("student_profiles")
+      .select("id, name, education_level, current_job_role, bio")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (fallbackLookup.error) throw fallbackLookup.error;
+    profile = fallbackLookup.data;
   }
 
   const metadata = user.user_metadata ?? {};
@@ -664,8 +680,10 @@ export async function getAuthenticatedProfile(): Promise<{
     user.email ??
     "";
   const metadataAvatarUrl = jsonString(metadata.avatar_url) ?? jsonString(metadata.avatarUrl);
-  const avatarUrl =
-    metadataAvatarUrl && isValidStudentAvatarDataUrl(metadataAvatarUrl)
+  const savedAvatarUrl = jsonString(profile?.avatar_url);
+  const avatarUrl = isValidStudentAvatarDataUrl(savedAvatarUrl)
+    ? savedAvatarUrl
+    : metadataAvatarUrl && isValidStudentAvatarDataUrl(metadataAvatarUrl)
       ? metadataAvatarUrl
       : getStudent()?.avatarUrl;
   const student = name
@@ -851,24 +869,48 @@ export async function saveAuthenticatedStudentProfile(
     bio: student.bio ?? null,
     ...(claimedSkills ? { claimed_skills: serializeClaimedSkills(claimedSkills) } : {}),
   };
+  const avatarValue = { avatar_url: student.avatarUrl ?? null };
   if (profileId) {
     const { error } = await supabase
       .from("student_profiles")
-      .update(profileValues)
+      .update({ ...profileValues, ...avatarValue })
       .eq("id", profileId);
-    if (error) throw error;
+    if (error) {
+      if (!isMissingOptionalColumnError(error)) throw error;
+      const { error: retryError } = await supabase
+        .from("student_profiles")
+        .update(profileValues)
+        .eq("id", profileId);
+      if (retryError) throw retryError;
+    }
   } else {
+    const insertValues = {
+      user_id: user.id,
+      ...profileValues,
+      ...avatarValue,
+      current_job_role: student.targetRole || null,
+    };
     const { data, error } = await supabase
       .from("student_profiles")
-      .insert({
-        user_id: user.id,
-        ...profileValues,
-        current_job_role: student.targetRole || null,
-      })
+      .insert(insertValues)
       .select("id")
       .single();
-    if (error) throw error;
-    profileId = data.id;
+    if (error) {
+      if (!isMissingOptionalColumnError(error)) throw error;
+      const { data: retryData, error: retryError } = await supabase
+        .from("student_profiles")
+        .insert({
+          user_id: user.id,
+          ...profileValues,
+          current_job_role: student.targetRole || null,
+        })
+        .select("id")
+        .single();
+      if (retryError) throw retryError;
+      profileId = retryData.id;
+    } else {
+      profileId = data.id;
+    }
   }
 
   if (student.targetRole || profileId) {

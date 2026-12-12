@@ -84,6 +84,7 @@ describe("authenticated profile persistence", () => {
       name: "Jordan Rivera",
       education_level: "Senior",
       bio: "Building dependable software",
+      avatar_url: "data:image/jpeg;base64,aGVsbG8=",
     });
     expect(goalUpdate).toHaveBeenCalledWith({ target_role: "Platform Engineer" });
     expect(mocks.updateUser).toHaveBeenCalledWith({

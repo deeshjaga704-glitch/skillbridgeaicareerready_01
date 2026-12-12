@@ -18,6 +18,7 @@ export type Database = {
           bio: string | null;
           claimed_skills: Json;
           public_passport_slug: string | null;
+          avatar_url: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -30,6 +31,7 @@ export type Database = {
           bio?: string | null;
           claimed_skills?: Json;
           public_passport_slug?: string | null;
+          avatar_url?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -42,6 +44,7 @@ export type Database = {
           bio?: string | null;
           claimed_skills?: Json;
           public_passport_slug?: string | null;
+          avatar_url?: string | null;
           created_at?: string;
           updated_at?: string;
         };
