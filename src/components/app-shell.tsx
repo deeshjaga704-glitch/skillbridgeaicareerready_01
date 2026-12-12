@@ -508,7 +508,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative isolate min-h-screen">
       <div aria-hidden="true" className="ambient-mesh" />
-      <header className="glass-header sticky top-0 z-40 border-b border-border/70 bg-card/85 backdrop-blur-xl dark:bg-slate-950/75">
+      <header className="glass-header sticky top-0 z-40 border-b border-border/70 bg-card shadow-[0_1px_0_var(--border)] dark:bg-slate-950">
         <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8 xl:h-16 xl:py-0">
           <Link to="/" className="flex shrink-0 items-center" aria-label="SkillBridge AI home">
             <BrandLogo className="h-9 w-auto shrink-0 md:h-10" />
