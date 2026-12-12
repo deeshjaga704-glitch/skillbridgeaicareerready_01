@@ -55,21 +55,21 @@
 
 :root {
   --radius: 0.75rem;
-  --surface-glass-inner: #ffffff;
-  --background: #f6f6f4;
+  --surface-glass-inner: #fafaf7;
+  --background: #efefea;
   --foreground: #14171a;
-  --card: #ffffff;
+  --card: #fafaf7;
   --card-foreground: #14171a;
-  --popover: #ffffff;
+  --popover: #fdfdfb;
   --popover-foreground: #14171a;
   --primary: #0c6045;
   --primary-foreground: #ffffff;
   --primary-soft: #e9f2ec;
-  --secondary: #eeeeea;
+  --secondary: #eaeae4;
   --secondary-foreground: #14171a;
-  --muted: #efefeb;
+  --muted: #e8e8e2;
   --muted-foreground: #5b6064;
-  --accent: #e9eae4;
+  --accent: #e5e6df;
   --accent-foreground: #14171a;
   --teal: #1f5c74;
   --teal-foreground: #ffffff;
@@ -86,11 +86,11 @@
   --border: #dedfd9;
   --input: #cfd1ca;
   --ring: #0c6045;
-  --sidebar: #ffffff;
+  --sidebar: #f7f7f3;
   --sidebar-foreground: #14171a;
   --sidebar-primary: #0c6045;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #efefeb;
+  --sidebar-accent: #e8e8e2;
   --sidebar-accent-foreground: #14171a;
   --sidebar-border: #dedfd9;
   --sidebar-ring: #0c6045;

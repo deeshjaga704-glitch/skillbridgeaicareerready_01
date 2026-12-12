@@ -508,14 +508,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative isolate min-h-screen">
       <div aria-hidden="true" className="ambient-mesh" />
-      <header className="glass-header sticky top-0 z-40 border-b border-border/70 bg-white/70 backdrop-blur-xl dark:bg-slate-950/75">
+      <header className="glass-header sticky top-0 z-40 border-b border-border/70 bg-card/85 backdrop-blur-xl dark:bg-slate-950/75">
         <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8 xl:h-16 xl:py-0">
           <Link to="/" className="flex shrink-0 items-center" aria-label="SkillBridge AI home">
             <BrandLogo className="h-9 w-auto shrink-0 md:h-10" />
           </Link>
           <nav
             aria-label="Primary navigation"
-            className="hidden min-w-0 flex-1 flex-nowrap items-center justify-center gap-0 overflow-x-auto rounded-full border border-border/80 bg-white/70 p-1 backdrop-blur-xl lg:flex dark:bg-slate-900/75"
+            className="hidden min-w-0 flex-1 flex-nowrap items-center justify-center gap-0 overflow-x-auto rounded-full border border-border/80 bg-card/80 p-1 backdrop-blur-xl lg:flex dark:bg-slate-900/75"
           >
             {PRIMARY_NAV.map((item) => {
               const active = pathname.startsWith(item.to);
@@ -622,7 +622,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               to="/verify"
               search={{ skill: undefined }}
               aria-label="Verify a skill with proof"
-              className="glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[10px] font-bold uppercase tracking-wide text-foreground transition-colors hover:border-primary/40 hover:bg-white dark:hover:bg-slate-800 sm:px-3"
+              className="glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[10px] font-bold uppercase tracking-wide text-foreground transition-colors hover:border-primary/40 hover:bg-card dark:hover:bg-slate-800 sm:px-3"
             >
               <span className="hidden sm:inline">Verify proof</span>
               <span aria-hidden="true" className="text-teal dark:text-cyan-300">

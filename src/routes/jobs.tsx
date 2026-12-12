@@ -454,7 +454,7 @@ function JobsPage() {
 
         <section
           aria-label="Job search filters"
-          className="glass-panel space-y-4 rounded-3xl border border-border/70 bg-white/70 p-4 backdrop-blur-xl dark:bg-slate-900/70 sm:p-5"
+          className="glass-panel space-y-4 rounded-3xl border border-border/70 bg-card/80 p-4 backdrop-blur-xl dark:bg-slate-900/70 sm:p-5"
         >
           <form
             onSubmit={submitFilters}

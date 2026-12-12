@@ -41,7 +41,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       variant="ghost"
       size="icon"
       className={cn(
-        "rounded-full border border-border/80 bg-white/60 hover:bg-white dark:bg-slate-900/75 dark:hover:bg-slate-800",
+        "rounded-full border border-border/80 bg-card/70 hover:bg-card dark:bg-slate-900/75 dark:hover:bg-slate-800",
         className,
       )}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
