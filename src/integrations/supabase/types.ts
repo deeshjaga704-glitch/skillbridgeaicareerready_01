@@ -459,6 +459,19 @@ export type Database = {
         Args: Record<string, never>;
         Returns: Json;
       };
+      request_student_intro: {
+        Args: {
+          student_id_input: string;
+          employer_name_input: string;
+          employer_email_input: string;
+          message_input: string;
+        };
+        Returns: Json;
+      };
+      list_my_employer_requests: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
     };
     Enums: {
       [_ in never]: never;

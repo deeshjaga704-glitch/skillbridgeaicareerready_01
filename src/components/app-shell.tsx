@@ -44,6 +44,7 @@ import {
   updateAccountPassword,
 } from "@/lib/supabase/auth";
 import { getAuthenticatedProfile, saveAuthenticatedStudentProfile } from "@/lib/supabase/profile";
+import { listMyEmployerRequests, type EmployerRequest } from "@/lib/supabase/student-directory";
 import {
   computeReadiness,
   getConnections,
@@ -201,6 +202,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const profileSaveQueueRef = useRef<Promise<void>>(Promise.resolve());
   const [sprintState, setSprintState] = useState<DailyProofSprintState>(getDailyProofSprintState);
   const [publicPassportSlug, setPublicPassportSlug] = useState<string | null>(null);
+  const [employerRequests, setEmployerRequests] = useState<EmployerRequest[] | null>(null);
+  const [employerRequestsError, setEmployerRequestsError] = useState<string | null>(null);
   const [readinessRange, setReadinessRange] = useState({ low: 0, high: 7, verifiedProjects: 0 });
 
   const queueProfileSave = useCallback((profile: Student) => {
@@ -268,6 +271,26 @@ export function AppShell({ children }: { children: ReactNode }) {
       window.removeEventListener("skillbridge:student-updated", refreshProfile);
     };
   }, [queueProfileSave]);
+
+  useEffect(() => {
+    if (!profileOpen || !accountUser) return;
+    let active = true;
+    setEmployerRequestsError(null);
+    listMyEmployerRequests()
+      .then((requests) => {
+        if (active) setEmployerRequests(requests);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setEmployerRequests([]);
+        setEmployerRequestsError(
+          error instanceof Error ? error.message : "We couldn't load your employer requests.",
+        );
+      });
+    return () => {
+      active = false;
+    };
+  }, [profileOpen, accountUser]);
 
   const profileForm = student ?? {
     name: "",
@@ -840,6 +863,60 @@ export function AppShell({ children }: { children: ReactNode }) {
                       />
                       Show my streak on Campus Track Leaderboard
                     </label>
+                  </section>
+
+                  <section
+                    aria-label="Employer requests"
+                    className="space-y-3 rounded-2xl border border-border/60 bg-background/50 p-4"
+                  >
+                    <p className="text-sm font-semibold">Employer requests</p>
+                    {employerRequestsError && (
+                      <p className="text-sm text-muted-foreground">{employerRequestsError}</p>
+                    )}
+                    {!employerRequestsError && employerRequests === null && (
+                      <p className="text-sm text-muted-foreground">Loading requests…</p>
+                    )}
+                    {employerRequests && employerRequests.length === 0 && (
+                      <p className="text-sm text-muted-foreground">
+                        No employer has asked for an intro yet.
+                      </p>
+                    )}
+                    {employerRequests && employerRequests.length > 0 && (
+                      <ul className="space-y-2">
+                        {employerRequests.map((request) => (
+                          <li
+                            key={request.id}
+                            className="rounded-xl border border-border/60 bg-card p-3 text-sm"
+                          >
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-medium">
+                                {request.employerName || "An employer"}
+                              </span>
+                              {request.employerEmail && (
+                                <a
+                                  href={`mailto:${request.employerEmail}`}
+                                  className="text-xs text-primary underline"
+                                >
+                                  {request.employerEmail}
+                                </a>
+                              )}
+                              <span className="ml-auto text-xs text-muted-foreground">
+                                {request.createdAt
+                                  ? new Date(request.createdAt).toLocaleDateString("en-GB", {
+                                      day: "numeric",
+                                      month: "short",
+                                      year: "numeric",
+                                    })
+                                  : ""}
+                              </span>
+                            </div>
+                            <p className="mt-1 whitespace-pre-line text-muted-foreground">
+                              {request.message}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </section>
 
                   <section aria-label="Account Security" className="space-y-3">

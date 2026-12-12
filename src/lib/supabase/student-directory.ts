@@ -85,6 +85,51 @@ export function readinessFor(student: EmployerStudent): number {
   return roleReadiness(skills, student.targetRole || undefined).pct;
 }
 
+export type EmployerRequest = {
+  id: string;
+  employerName: string;
+  employerEmail: string;
+  message: string;
+  createdAt: string;
+};
+
+/** Ask one visible student for an intro. The student reads it in their profile panel. */
+export async function requestStudentIntro(input: {
+  studentId: string;
+  employerName: string;
+  employerEmail: string;
+  message: string;
+}): Promise<void> {
+  const { error } = await supabase.rpc("request_student_intro", {
+    student_id_input: input.studentId,
+    employer_name_input: input.employerName,
+    employer_email_input: input.employerEmail,
+    message_input: input.message,
+  });
+  if (error) throw new Error(error.message || "The intro request could not be sent.");
+}
+
+/** Intro requests that employers sent to the signed-in student. */
+export async function listMyEmployerRequests(): Promise<EmployerRequest[]> {
+  const { data, error } = await supabase.rpc("list_my_employer_requests");
+  if (error) throw error;
+  if (!Array.isArray(data)) return [];
+  return data.flatMap((value) => {
+    const record = asRecord(value);
+    const id = asString(record?.id);
+    if (!record || !id) return [];
+    return [
+      {
+        id,
+        employerName: asString(record.employerName),
+        employerEmail: asString(record.employerEmail),
+        message: asString(record.message),
+        createdAt: asString(record.createdAt),
+      },
+    ];
+  });
+}
+
 /** Enrolled students with their verified proof, as shown to employers. */
 export async function listEmployerStudents(): Promise<EmployerStudent[]> {
   const { data, error } = await supabase.rpc("list_skillbridge_students");
