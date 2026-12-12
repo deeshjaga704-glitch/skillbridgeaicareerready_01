@@ -1130,60 +1130,76 @@ async function callOpenAICompatibleMentor(
   context: MentorContext,
   parentSignal?: AbortSignal,
 ): Promise<MentorResponse> {
+  const groqModels = [
+    process.env["GROQ_MODEL"]?.trim(),
+    "openai/gpt-oss-120b",
+    "llama-3.1-8b-instant",
+    "llama-3.3-70b-versatile",
+  ].filter((model): model is string => Boolean(model));
+
   const providers = [
     {
       name: "Groq",
       apiKey: process.env["GROQ_API_KEY"]?.trim(),
       endpoint: "https://api.groq.com/openai/v1/chat/completions",
-      model: "llama-3.3-70b-versatile",
+      models: [...new Set(groqModels)],
     },
     {
       name: "OpenAI",
       apiKey: process.env["OPENAI_API_KEY"]?.trim(),
       endpoint: "https://api.openai.com/v1/chat/completions",
-      model: "gpt-4o-mini",
+      models: ["gpt-4o-mini"],
     },
   ].filter((provider) => provider.apiKey);
 
   const boundedMessages = boundedMentorMessages(recentMessages);
   let lastError: unknown;
   for (const provider of providers) {
-    try {
-      const response = await fetch(provider.endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${provider.apiKey}`,
-        },
-        signal: providerSignal(parentSignal),
-        body: JSON.stringify({
-          model: provider.model,
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            {
-              role: "user",
-              content: JSON.stringify(buildMentorPromptPayload(context, boundedMessages)),
-            },
-          ],
-          response_format: { type: "json_object" },
-          max_tokens: 450,
-        }),
-      });
+    for (const model of provider.models) {
+      try {
+        const response = await fetch(provider.endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${provider.apiKey}`,
+          },
+          signal: providerSignal(parentSignal),
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: "system", content: SYSTEM_PROMPT },
+              {
+                role: "user",
+                content: JSON.stringify(buildMentorPromptPayload(context, boundedMessages)),
+              },
+            ],
+            response_format: { type: "json_object" },
+            max_tokens: 450,
+          }),
+        });
 
-      if (!response.ok) {
-        const body = await response.text();
-        throw new Error(`${provider.name} HTTP ${response.status}: ${body.slice(0, 500)}`);
+        if (!response.ok) {
+          const body = await response.text();
+          lastError = new Error(`${provider.name} HTTP ${response.status}: ${body.slice(0, 500)}`);
+          console.error(`[mentor] ${provider.name} backup failed with ${model}`, lastError);
+          // A retired model name is worth skipping; other errors stop this provider.
+          if (response.status === 404) continue;
+          break;
+        }
+
+        const payload = (await response.json()) as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+        const text = payload.choices?.[0]?.message?.content;
+        if (!text) {
+          lastError = new Error(`${provider.name} returned an empty mentor response.`);
+          break;
+        }
+        return parseSafeRecruiterJson(text, boundedMessages);
+      } catch (error) {
+        lastError = error;
+        console.error(`[mentor] ${provider.name} backup failed with ${model}`, error);
       }
-
-      const payload = (await response.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
-      };
-      const text = payload.choices?.[0]?.message?.content;
-      if (!text) throw new Error(`${provider.name} returned an empty mentor response.`);
-      return parseSafeRecruiterJson(text, boundedMessages);
-    } catch (error) {
-      lastError = error;
-      console.error(`[mentor] ${provider.name} backup failed`, error);
     }
   }
 

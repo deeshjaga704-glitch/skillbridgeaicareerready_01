@@ -851,7 +851,7 @@ describe("Gemini Mentor tool calling", () => {
     const groqRequest = JSON.parse(String(fetchMock.mock.calls[3]?.[1]?.body)) as {
       model: string;
     };
-    expect(groqRequest.model).toBe("llama-3.3-70b-versatile");
+    expect(groqRequest.model).toBe("openai/gpt-oss-120b");
   });
 
   it("tries Groq and then OpenAI when every Gemini model is overloaded", async () => {
@@ -903,7 +903,7 @@ describe("Gemini Mentor tool calling", () => {
     const groqRequest = JSON.parse(String(fetchMock.mock.calls[9]?.[1]?.body)) as {
       model: string;
     };
-    expect(groqRequest.model).toBe("llama-3.3-70b-versatile");
+    expect(groqRequest.model).toBe("openai/gpt-oss-120b");
   }, 15000);
 
   it("preserves the Gemini error when the Lovable fallback is not configured", async () => {
