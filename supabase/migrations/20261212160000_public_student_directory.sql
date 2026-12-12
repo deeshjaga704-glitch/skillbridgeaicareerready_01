@@ -1,5 +1,8 @@
 -- Public directory of enrolled SkillBridge students for the employers page.
 -- Returns one card per student profile: role, education, verified skills and proof counts.
+-- A student is left out when they turn off "Show my profile to employers".
+alter table public.student_profiles
+  add column if not exists visible_to_employers boolean not null default true;
 create or replace function public.list_skillbridge_students()
 returns jsonb
 language sql
@@ -72,6 +75,7 @@ as $$
     ) stats on true
     where p.name is not null
       and length(btrim(p.name)) > 0
+      and p.visible_to_employers is not false
   ) s;
 $$;
 

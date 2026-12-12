@@ -631,7 +631,7 @@ export async function getAuthenticatedProfile(): Promise<{
 
   const profileLookup = await supabase
     .from("student_profiles")
-    .select("id, name, education_level, current_job_role, bio, avatar_url")
+    .select("id, name, education_level, current_job_role, bio, avatar_url, visible_to_employers")
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -642,6 +642,7 @@ export async function getAuthenticatedProfile(): Promise<{
     current_job_role: string | null;
     bio: string | null;
     avatar_url?: string | null;
+    visible_to_employers?: boolean | null;
   } | null = profileLookup.data;
 
   if (profileLookup.error) {
@@ -694,6 +695,7 @@ export async function getAuthenticatedProfile(): Promise<{
         targetRole: targetRole ?? profile?.current_job_role ?? jsonString(metadata.role) ?? "",
         bio: profile?.bio ?? jsonString(metadata.bio) ?? "",
         avatarUrl,
+        visibleToEmployers: profile?.visible_to_employers !== false,
         preferredLocation: jsonString(metadata.preferred_location) ?? undefined,
         experienceLevel: jsonString(metadata.experience_level) ?? undefined,
         graduationYear: jsonString(metadata.graduation_year) ?? undefined,
@@ -869,11 +871,14 @@ export async function saveAuthenticatedStudentProfile(
     bio: student.bio ?? null,
     ...(claimedSkills ? { claimed_skills: serializeClaimedSkills(claimedSkills) } : {}),
   };
-  const avatarValue = { avatar_url: student.avatarUrl ?? null };
+  const optionalValues = {
+    avatar_url: student.avatarUrl ?? null,
+    visible_to_employers: student.visibleToEmployers !== false,
+  };
   if (profileId) {
     const { error } = await supabase
       .from("student_profiles")
-      .update({ ...profileValues, ...avatarValue })
+      .update({ ...profileValues, ...optionalValues })
       .eq("id", profileId);
     if (error) {
       if (!isMissingOptionalColumnError(error)) throw error;
@@ -887,7 +892,7 @@ export async function saveAuthenticatedStudentProfile(
     const insertValues = {
       user_id: user.id,
       ...profileValues,
-      ...avatarValue,
+      ...optionalValues,
       current_job_role: student.targetRole || null,
     };
     const { data, error } = await supabase

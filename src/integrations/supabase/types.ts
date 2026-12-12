@@ -19,6 +19,7 @@ export type Database = {
           claimed_skills: Json;
           public_passport_slug: string | null;
           avatar_url: string | null;
+          visible_to_employers: boolean;
           created_at: string;
           updated_at: string;
         };
@@ -32,6 +33,7 @@ export type Database = {
           claimed_skills?: Json;
           public_passport_slug?: string | null;
           avatar_url?: string | null;
+          visible_to_employers?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -45,6 +47,7 @@ export type Database = {
           claimed_skills?: Json;
           public_passport_slug?: string | null;
           avatar_url?: string | null;
+          visible_to_employers?: boolean;
           created_at?: string;
           updated_at?: string;
         };

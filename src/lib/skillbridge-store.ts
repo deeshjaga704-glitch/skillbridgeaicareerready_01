@@ -58,6 +58,7 @@ export type Student = {
   githubUrl?: string;
   portfolioUrl?: string;
   avatarUrl?: string;
+  visibleToEmployers?: boolean;
   publicProofVisible?: boolean;
   resumeFileName?: string;
   createdAt: string;

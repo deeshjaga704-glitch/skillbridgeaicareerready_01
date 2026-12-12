@@ -794,6 +794,25 @@ export function AppShell({ children }: { children: ReactNode }) {
                       <input
                         type="checkbox"
                         role="switch"
+                        aria-label="Show my profile to employers"
+                        checked={student?.visibleToEmployers !== false}
+                        onChange={(event) =>
+                          updateStudent({ visibleToEmployers: event.target.checked })
+                        }
+                        className="mt-0.5 h-4 w-4 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      />
+                      <span>
+                        <span className="block">Show my profile to employers</span>
+                        <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                          When this is off, you do not appear on the employers page. Your own
+                          dashboard and proof stay the same.
+                        </span>
+                      </span>
+                    </label>
+                    <label className="flex items-start gap-3 text-sm font-medium">
+                      <input
+                        type="checkbox"
+                        role="switch"
                         aria-label="Show public proof link in profile actions"
                         checked={student?.publicProofVisible ?? Boolean(publicPassportSlug)}
                         disabled={!publicPassportSlug}
