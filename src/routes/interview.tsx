@@ -159,7 +159,6 @@ function getArtifactTitle(
     record.analysis?.repoContextSignals?.projectName ??
     (repo && typeof repo.fullName === "string" ? repo.fullName : null) ??
     uploadedFile?.name ??
-    record.evidenceSummary ??
     record.skillName
   );
 }
@@ -423,7 +422,7 @@ function InterviewPage() {
                 key={prompt}
                 type="button"
                 variant="outline"
-                className="editorial-pill rounded-full"
+                className="editorial-pill max-w-full whitespace-normal text-left leading-5 rounded-full"
                 onClick={() =>
                   setDraft(
                     index === 0 && verifiedProjectContext
