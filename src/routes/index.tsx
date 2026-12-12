@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Accordion,
   AccordionContent,
@@ -175,6 +176,7 @@ function Landing() {
           <BrandLogo className="h-9 w-auto shrink-0 md:h-10" />
         </Link>
         <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+          <ThemeToggle />
           <Link to="/auth" search={{ intent: "login" }}>
             <Button variant="ghost" className="rounded-full">
               <span className="sm:hidden">Log in</span>

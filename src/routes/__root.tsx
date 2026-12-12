@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { exchangeOAuthCallbackCode, getAuthenticatedSession } from "@/lib/supabase/auth";
 import { ensureOAuthStudentProfile } from "@/lib/supabase/profile";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 const PUBLIC_PATHS = [
   "/",
@@ -153,6 +154,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap",
       },
     ],
+    // Set the saved theme before first paint so a dark-mode user sees no white flash.
+    scripts: [{ children: THEME_INIT_SCRIPT }],
   }),
   shellComponent: RootShell,
   component: RootComponent,

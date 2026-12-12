@@ -1,16 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import {
-  ArrowUpRight,
-  Camera,
-  ChevronDown,
-  Eye,
-  EyeOff,
-  LogOut,
-  Menu,
-  Moon,
-  Sun,
-  Trash2,
-} from "lucide-react";
+import { ArrowUpRight, Camera, ChevronDown, Eye, EyeOff, LogOut, Menu, Trash2 } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -21,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -88,29 +78,6 @@ const NAV = [
 ] as const;
 const PRIMARY_NAV = NAV.slice(0, 8);
 const MORE_NAV = NAV.slice(8);
-
-function ThemeToggle() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    const isDark = document.documentElement.classList.contains("dark");
-    setDark(isDark);
-  }, []);
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="rounded-full border border-border/80 bg-white/60 hover:bg-white dark:bg-slate-900/75 dark:hover:bg-slate-800"
-      aria-label="Toggle theme"
-      onClick={() => {
-        const next = !dark;
-        setDark(next);
-        document.documentElement.classList.toggle("dark", next);
-      }}
-    >
-      {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-    </Button>
-  );
-}
 
 function getStudentInitials(name?: string): string {
   const initials = name

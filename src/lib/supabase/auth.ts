@@ -36,13 +36,9 @@ export function isEmailNotConfirmedError(error: unknown): boolean {
 }
 
 export function hasCompleteOnboardingProfile(profile: OnboardingProfileDetails | null): boolean {
+  // Current role and bio are optional, so they must not send a student back to onboarding.
   return Boolean(
-    profile &&
-    profile.name?.trim() &&
-    profile.educationLevel?.trim() &&
-    profile.currentJobRole?.trim() &&
-    profile.bio?.trim() &&
-    profile.targetRole?.trim(),
+    profile && profile.name?.trim() && profile.educationLevel?.trim() && profile.targetRole?.trim(),
   );
 }
 

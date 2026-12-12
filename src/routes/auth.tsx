@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { BrandLogo } from "@/components/brand-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -155,9 +156,12 @@ function AuthPage() {
           <BrandLogo className="h-9 w-auto shrink-0 md:h-10" />
         </Link>
 
-        <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
-          Back
-        </Link>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
+            Back
+          </Link>
+        </div>
       </header>
 
       <main className="mx-auto max-w-md px-6 pb-16 pt-12">
