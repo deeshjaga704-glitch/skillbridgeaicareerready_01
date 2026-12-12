@@ -1154,36 +1154,49 @@ async function callOpenAICompatibleMentor(
 
   const boundedMessages = boundedMentorMessages(recentMessages);
   let lastError: unknown;
+  const send = (provider: (typeof providers)[number], model: string, strictJson: boolean) =>
+    fetch(provider.endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${provider.apiKey}`,
+      },
+      signal: providerSignal(parentSignal),
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          {
+            role: "user",
+            content: JSON.stringify(buildMentorPromptPayload(context, boundedMessages)),
+          },
+        ],
+        ...(strictJson ? { response_format: { type: "json_object" } } : {}),
+        max_tokens: 450,
+      }),
+    });
+
   for (const provider of providers) {
     for (const model of provider.models) {
       try {
-        const response = await fetch(provider.endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${provider.apiKey}`,
-          },
-          signal: providerSignal(parentSignal),
-          body: JSON.stringify({
-            model,
-            messages: [
-              { role: "system", content: SYSTEM_PROMPT },
-              {
-                role: "user",
-                content: JSON.stringify(buildMentorPromptPayload(context, boundedMessages)),
-              },
-            ],
-            response_format: { type: "json_object" },
-            max_tokens: 450,
-          }),
-        });
+        let response = await send(provider, model, true);
+
+        // Some models reject strict JSON mode. Ask again in plain text before moving on.
+        if (response.status === 400) {
+          const rejected = await response.text();
+          console.error(
+            `[mentor] ${provider.name} rejected JSON mode for ${model}: ${rejected.slice(0, 200)}`,
+          );
+          response = await send(provider, model, false);
+        }
 
         if (!response.ok) {
           const body = await response.text();
           lastError = new Error(`${provider.name} HTTP ${response.status}: ${body.slice(0, 500)}`);
           console.error(`[mentor] ${provider.name} backup failed with ${model}`, lastError);
-          // A retired model name is worth skipping; other errors stop this provider.
-          if (response.status === 404) continue;
+          // A retired model name, or a model that will not follow the schema, is worth
+          // skipping; other errors stop this provider.
+          if (response.status === 404 || response.status === 400) continue;
           break;
         }
 
