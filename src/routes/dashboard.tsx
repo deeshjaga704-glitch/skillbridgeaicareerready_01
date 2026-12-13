@@ -1307,6 +1307,25 @@ function Dashboard() {
           information. {loadError}
         </p>
       )}
+      {authenticatedEvidenceCount === 0 && !loadError && (
+        <div className="glass-card mb-5 flex flex-wrap items-center gap-4 rounded-2xl border p-4 sm:p-5">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+            <Target className="h-5 w-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold">
+              Your score stays a range until your first verified skill.
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Verify one skill and the range becomes a real number. One project or one skill test is
+              enough to start.
+            </p>
+          </div>
+          <Button asChild className="rounded-full">
+            <Link to="/verify">Verify my first skill</Link>
+          </Button>
+        </div>
+      )}
       <header className="mb-8 grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.85fr)]">
         <div className="glass-card relative isolate flex min-h-64 flex-col items-start justify-center overflow-hidden rounded-3xl border p-6 shadow-sm sm:p-8">
           <div className="absolute -right-10 -top-20 h-56 w-56 rounded-full bg-cyan-400/10 blur-3xl" />

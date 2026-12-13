@@ -2,7 +2,7 @@ import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Circle, BookOpen, Hammer, Dumbbell, ArrowRight } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
-import { EditorialRibbonAccent } from "@/components/editorial-ribbon-accent";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -85,28 +85,21 @@ function SkillGapPage() {
   return (
     <AppShell>
       <div className="space-y-7">
-        <header className="page-intro relative isolate overflow-hidden border-b border-border/60 pb-6">
-          <EditorialRibbonAccent />
-          <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-3">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-                Role readiness / your skill gap
-              </p>
-              <h1 className="editorial-display">Set your target role</h1>
-              <p className="max-w-2xl leading-6 text-muted-foreground">
-                Compare verified evidence with the skills your target role asks for.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
+        <PageHeader
+          eyebrow="Role readiness / your skill gap"
+          title="Set your target role"
+          description="Compare verified evidence with the skills your target role asks for."
+          actions={
+            <>
               <Button asChild variant="outline" className="rounded-full">
                 <Link to="/roadmap">View roadmap</Link>
               </Button>
               <Button asChild className="rounded-full">
                 <Link to="/onboarding">Edit target role</Link>
               </Button>
-            </div>
-          </div>
-        </header>
+            </>
+          }
+        />
 
         <div aria-hidden="true" className="editorial-crosshair">
           <span>+</span>
@@ -116,10 +109,7 @@ function SkillGapPage() {
         </div>
 
         {requestedMissing.length > 0 ? (
-          <div
-            role="status"
-            className="rounded-2xl border border-primary/25 bg-card p-4 text-sm"
-          >
+          <div role="status" className="rounded-2xl border border-primary/25 bg-card p-4 text-sm">
             <p className="font-semibold">
               Focus from job matches{targetRole ? ` for ${targetRole}` : ""}
             </p>

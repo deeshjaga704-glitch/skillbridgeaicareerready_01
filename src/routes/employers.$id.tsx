@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ShieldCheck, ArrowLeft, ExternalLink, Check, Minus, Mail } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
+import { notifyIntroRequest } from "@/lib/notify.functions";
 import { roleReadiness } from "@/lib/skillbridge-evidence";
 import type { Skill } from "@/lib/skillbridge-store";
 import {
@@ -63,9 +64,14 @@ function IntroRequestForm({ studentId }: { studentId: string }) {
 
   if (sent) {
     return (
-      <p role="status" className="mt-4 flex items-start gap-2 rounded-2xl bg-success/15 p-4 text-sm">
+      <p
+        role="status"
+        className="mt-4 flex items-start gap-2 rounded-2xl bg-success/15 p-4 text-sm"
+      >
         <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-        <span>Your request was sent. The student sees it in their profile and can reply to you.</span>
+        <span>
+          Your request was sent. The student sees it in their profile and can reply to you.
+        </span>
       </p>
     );
   }
@@ -83,7 +89,16 @@ function IntroRequestForm({ studentId }: { studentId: string }) {
           employerEmail: email.trim(),
           message: message.trim(),
         })
-          .then(() => setSent(true))
+          .then(() => {
+            setSent(true);
+            void notifyIntroRequest({
+              data: {
+                studentId,
+                employerName: name.trim(),
+                employerEmail: email.trim(),
+              },
+            }).catch(() => undefined);
+          })
           .catch((cause: unknown) =>
             setError(cause instanceof Error ? cause.message : "The request could not be sent."),
           )

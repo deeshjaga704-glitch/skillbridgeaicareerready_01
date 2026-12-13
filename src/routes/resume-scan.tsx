@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, FileText, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
-import { EditorialRibbonAccent } from "@/components/editorial-ribbon-accent";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { ResumeSkillExtraction } from "@/components/resume-skill-extraction";
 import { SkillInventory } from "@/components/skill-inventory";
@@ -75,18 +75,11 @@ function ResumeScanPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6">
-        <header className="page-intro relative isolate overflow-hidden border-b border-border/60 pb-6">
-          <EditorialRibbonAccent />
-          <div className="relative z-10 space-y-3">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              Resume analysis / claims to proof
-            </p>
-            <h1 className="editorial-display">Find skills from your resume</h1>
-            <p className="max-w-3xl leading-6 text-muted-foreground">
-              Spot skills worth verifying, then use project evidence to prove them.
-            </p>
-          </div>
-        </header>
+        <PageHeader
+          eyebrow="Resume analysis / claims to proof"
+          title="Find skills from your resume"
+          description="Spot skills worth verifying, then use project evidence to prove them."
+        />
 
         <div aria-hidden="true" className="editorial-crosshair">
           <span>+</span>

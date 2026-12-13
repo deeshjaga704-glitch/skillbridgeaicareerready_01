@@ -83,7 +83,8 @@
   --success-foreground: #ffffff;
   --warning: #8a5a00;
   --warning-foreground: #7a4f00;
-  --destructive: #a52a1f;
+  /* Errors use a deep maroon so they never read as the cherry cola brand colour. */
+  --destructive: #7f1d1d;
   --destructive-foreground: #ffffff;
   --border: #dedfd9;
   --input: #cfd1ca;
@@ -162,9 +163,9 @@
   --card-foreground: #edefea;
   --popover: #151815;
   --popover-foreground: #edefea;
-  --primary: #5fd3a6;
-  --primary-foreground: #08211a;
-  --primary-soft: #12251d;
+  --primary: #ff7b8f;
+  --primary-foreground: #2a0509;
+  --primary-soft: #2b1118;
   --secondary: #1d201c;
   --secondary-foreground: #edefea;
   --muted: #1b1e1a;
@@ -181,19 +182,19 @@
   --success-foreground: #08211a;
   --warning: #e0b455;
   --warning-foreground: #2a1e05;
-  --destructive: #f08a7d;
-  --destructive-foreground: #2a0b08;
+  --destructive: #ff9d6b;
+  --destructive-foreground: #2a0d02;
   --border: #262a25;
   --input: #333833;
-  --ring: #5fd3a6;
+  --ring: #ff7b8f;
   --sidebar: #0f1210;
   --sidebar-foreground: #edefea;
-  --sidebar-primary: #5fd3a6;
-  --sidebar-primary-foreground: #08211a;
+  --sidebar-primary: #ff7b8f;
+  --sidebar-primary-foreground: #2a0509;
   --sidebar-accent: #1d201c;
   --sidebar-accent-foreground: #edefea;
   --sidebar-border: #262a25;
-  --sidebar-ring: #5fd3a6;
+  --sidebar-ring: #ff7b8f;
 }
 
 @layer base {
@@ -473,6 +474,12 @@
 @media print {
   @page {
     margin: 16mm;
+  }
+
+  /* Never print the cherry cola page behind the resume. */
+  html,
+  body {
+    background: #ffffff !important;
   }
 
   body * {

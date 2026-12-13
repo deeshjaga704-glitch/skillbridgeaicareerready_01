@@ -714,10 +714,7 @@ function JobsPage() {
         )}
 
         {error && (
-          <div
-            role="alert"
-            className="rounded-2xl border border-destructive/30 bg-card p-5"
-          >
+          <div role="alert" className="rounded-2xl border border-destructive/30 bg-card p-5">
             <p className="text-sm text-destructive">{error}</p>
             <Button
               variant="outline"

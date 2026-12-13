@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { AnimatedCircularProgress } from "@/components/ui/animated-circular-progress";
 import { NumberTicker } from "@/components/ui/number-ticker";
@@ -597,27 +598,24 @@ function RoadmapPage() {
         </div>
 
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <header className="page-intro mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-primary">
-                The path forward
+          <PageHeader
+            eyebrow="The path forward"
+            title="Three chapters. One proof-first journey."
+            className="mb-6"
+            actions={
+              <p className="mr-4 text-sm text-muted-foreground sm:mr-5">
+                {nextStep ? (
+                  <>
+                    Next: <span className="font-semibold">{nextStep.title}</span>
+                  </>
+                ) : isRoadmapEmpty ? (
+                  "Roadmap not available yet"
+                ) : (
+                  "Every milestone is complete"
+                )}
               </p>
-              <h2 id="journey-heading" className="mt-1 font-display text-2xl font-bold">
-                Three chapters. One proof-first journey.
-              </h2>
-            </div>
-            <p className="mr-4 text-sm text-muted-foreground sm:mr-5">
-              {nextStep ? (
-                <>
-                  Next: <span className="font-semibold text-foreground">{nextStep.title}</span>
-                </>
-              ) : isRoadmapEmpty ? (
-                "Roadmap not available yet"
-              ) : (
-                "Every milestone is complete"
-              )}
-            </p>
-          </header>
+            }
+          />
 
           <div className="grid grid-cols-1 gap-6 items-start lg:grid-cols-[minmax(0,1fr)_320px]">
             <section aria-labelledby="journey-heading" className="min-w-0">
