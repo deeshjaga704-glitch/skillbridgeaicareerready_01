@@ -310,17 +310,25 @@
   color: #b9beb8;
 }
 
-/* The setup card sits on the dark hero, so it must stay dark. */
-.portal-obsidian .interview-config-card {
-  border-color: rgba(244, 245, 242, 0.24);
-  background-color: rgba(244, 245, 242, 0.06);
-  color: #f4f5f2;
-}
-
+/* Anything inside a dark band must not keep its light surface, or the light
+   labels on it turn invisible. */
 .portal-obsidian .editorial-pill,
 .portal-obsidian .glass-pill {
   border-color: rgba(244, 245, 242, 0.24);
   background-color: transparent;
+  color: #f4f5f2;
+}
+
+.portal-obsidian .glass-card,
+.portal-obsidian .glass-panel {
+  border-color: rgba(244, 245, 242, 0.22);
+  background-color: rgba(244, 245, 242, 0.07);
+  color: #f4f5f2;
+}
+
+/* Selects draw their own list, so keep that list dark too. */
+.portal-obsidian select option {
+  background-color: #14171a;
   color: #f4f5f2;
 }
 

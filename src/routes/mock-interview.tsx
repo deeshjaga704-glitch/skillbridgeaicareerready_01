@@ -500,7 +500,7 @@ function MockInterviewPage() {
                 </span>
               </div>
             </div>
-            <div className="glass-card interview-config-card flex w-full min-w-0 flex-col gap-3 rounded-2xl border p-4">
+            <div className="glass-card flex w-full min-w-0 flex-col gap-3 rounded-2xl border p-4">
               <label className="glass-pill flex min-w-0 flex-col items-start gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-50">
                 <span>Target role</span>
                 <select
