@@ -37,7 +37,7 @@ export type MentorMessage = z.infer<typeof MessageInput>;
 
 const MAX_MENTOR_HISTORY_MESSAGES = 6;
 const PROVIDER_REQUEST_TIMEOUT_MS = 4500;
-const AI_GENERATION_TIMEOUT_MS = 12_000;
+const AI_GENERATION_TIMEOUT_MS = 6_000;
 
 function providerSignal(parent?: AbortSignal): AbortSignal {
   const providerTimeout = AbortSignal.timeout(PROVIDER_REQUEST_TIMEOUT_MS);
@@ -111,7 +111,16 @@ export type MentorResponse = {
   suggestedActions: string[];
   referencedSkills: string[];
   referencedEvidence: string[];
+  /** True when the reply is a saved short answer, not a live AI answer. */
+  degraded?: boolean;
 };
+
+function degradedMentorResponse(messages: MentorMessage[]): MentorResponse {
+  return {
+    ...normalizeMentorResponse({ message: deterministicMentorFallback(messages) }),
+    degraded: true,
+  };
+}
 
 export type PersistedMentorMessage = MentorMessage & {
   createdAt: string;
@@ -464,9 +473,7 @@ export function parseSafeRecruiterJson(
     if (recoveredMessage?.trim()) {
       return normalizeMentorResponse({ message: recoveredMessage });
     }
-    return normalizeMentorResponse({
-      message: deterministicMentorFallback(recentMessages),
-    });
+    return degradedMentorResponse(recentMessages);
   }
 }
 
@@ -1227,74 +1234,66 @@ export async function callMentorWithFallback(
   parentSignal?: AbortSignal,
 ): Promise<MentorResponse> {
   const boundedMessages = boundedMentorMessages(recentMessages);
-  let primaryTimedOut = false;
-  try {
-    return await withResilience(
-      { key: "ai:mentor:gemini", timeoutMs: AI_GENERATION_TIMEOUT_MS },
-      (signal) =>
+  const hasOpenAICompatibleBackup = Boolean(
+    process.env["GROQ_API_KEY"]?.trim() || process.env["OPENAI_API_KEY"]?.trim(),
+  );
+  const hasLovableFallback = Boolean(process.env["LOVABLE_API_KEY"]?.trim());
+
+  const attempts: Array<{ name: string; run: () => Promise<MentorResponse> }> = [];
+
+  // The OpenAI-compatible provider answers fastest, so it goes first.
+  if (hasOpenAICompatibleBackup) {
+    attempts.push({
+      name: "OpenAI-compatible",
+      run: () =>
+        withResilience({ key: "ai:mentor:backup", timeoutMs: AI_GENERATION_TIMEOUT_MS }, (signal) =>
+          callOpenAICompatibleMentor(
+            boundedMessages,
+            context,
+            combineSignals(parentSignal, signal),
+          ),
+        ),
+    });
+  }
+
+  attempts.push({
+    name: "Gemini",
+    run: () =>
+      withResilience({ key: "ai:mentor:gemini", timeoutMs: AI_GENERATION_TIMEOUT_MS }, (signal) =>
         callGemini(boundedMessages, context, executeTool, combineSignals(parentSignal, signal)),
-    );
-  } catch (geminiError) {
-    console.error("[mentor] Gemini response failed", geminiError);
-    primaryTimedOut = isProviderTimeout(geminiError);
-    if (
-      geminiError instanceof GeminiOverloadError ||
-      geminiError instanceof CircuitOpenError ||
-      primaryTimedOut
-    ) {
-      const hasOpenAICompatibleBackup =
-        process.env["GROQ_API_KEY"]?.trim() || process.env["OPENAI_API_KEY"]?.trim();
-      if (hasOpenAICompatibleBackup) {
-        try {
-          return await withResilience(
-            { key: "ai:mentor:backup", timeoutMs: AI_GENERATION_TIMEOUT_MS },
-            (signal) =>
-              callOpenAICompatibleMentor(
-                boundedMessages,
-                context,
-                combineSignals(parentSignal, signal),
-              ),
-          );
-        } catch (backupError) {
-          console.error("[mentor] OpenAI-compatible backup failed", backupError);
-          if (primaryTimedOut || isProviderTimeout(backupError)) {
-            return normalizeMentorResponse({
-              message: deterministicMentorFallback(boundedMessages),
-            });
-          }
-          if (!process.env["LOVABLE_API_KEY"]?.trim()) throw backupError;
-        }
-      }
-    }
+      ),
+  });
 
-    if (!process.env["LOVABLE_API_KEY"]?.trim()) {
-      if (primaryTimedOut) {
-        return normalizeMentorResponse({
-          message: deterministicMentorFallback(boundedMessages),
-        });
-      }
-      throw geminiError;
-    }
+  if (hasLovableFallback) {
+    attempts.push({
+      name: "Lovable",
+      run: () =>
+        withResilience(
+          { key: "ai:mentor:lovable", timeoutMs: AI_GENERATION_TIMEOUT_MS },
+          (signal) =>
+            callLovableMentor(boundedMessages, context, combineSignals(parentSignal, signal)),
+        ),
+    });
+  }
 
+  let lastError: unknown = null;
+  for (const attempt of attempts) {
     try {
-      return await withResilience(
-        { key: "ai:mentor:lovable", timeoutMs: AI_GENERATION_TIMEOUT_MS },
-        (signal) =>
-          callLovableMentor(boundedMessages, context, combineSignals(parentSignal, signal)),
-      );
-    } catch (lovableError) {
-      console.error("[mentor] Lovable fallback failed", lovableError);
-      if (primaryTimedOut || isProviderTimeout(lovableError)) {
-        return normalizeMentorResponse({
-          message: deterministicMentorFallback(boundedMessages),
-        });
-      }
-      const details = lovableError instanceof Error ? lovableError.message : String(lovableError);
-      throw new Error(
-        `The mentor could not respond right now. ${details} Your message was saved; please try again.`,
-      );
+      return await attempt.run();
+    } catch (error) {
+      console.error(`[mentor] ${attempt.name} response failed`, error);
+      lastError = error;
+      // A timeout means the student is already waiting, so answer right away.
+      if (isProviderTimeout(error)) return degradedMentorResponse(boundedMessages);
     }
   }
+
+  if (lastError === null || attempts.length > 1) return degradedMentorResponse(boundedMessages);
+
+  const details = lastError instanceof Error ? lastError.message : String(lastError);
+  throw new Error(
+    `The mentor could not respond right now. ${details} Your message was saved; please try again.`,
+  );
 
   function isProviderTimeout(error: unknown): boolean {
     return (
@@ -1382,9 +1381,7 @@ export const askMentor = createServerFn({ method: "POST" })
         timeoutMs: AI_GENERATION_TIMEOUT_MS,
         fallback: (error) => {
           console.error("[mentor] AI providers are temporarily unavailable.", error);
-          return normalizeMentorResponse({
-            message: deterministicMentorFallback(conversation.history),
-          });
+          return degradedMentorResponse(conversation.history);
         },
       },
       (signal) =>

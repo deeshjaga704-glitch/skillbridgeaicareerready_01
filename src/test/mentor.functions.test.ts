@@ -809,7 +809,7 @@ describe("Gemini Mentor tool calling", () => {
     expect(fetchMock).toHaveBeenCalledTimes(9);
   }, 15000);
 
-  it("uses Groq when every Gemini model returns HTTP 429", async () => {
+  it("uses Groq first when it is configured", async () => {
     vi.stubEnv("GEMINI_MODEL", "");
     vi.stubEnv("GEMINI_API_KEY", "test-key");
     vi.stubEnv("LOVABLE_API_KEY", "");
@@ -844,17 +844,17 @@ describe("Gemini Mentor tool calling", () => {
       message: "Here is your next learning step.",
     });
 
-    expect(fetchMock).toHaveBeenCalledTimes(4);
-    expect(String(fetchMock.mock.calls[3]?.[0])).toBe(
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
       "https://api.groq.com/openai/v1/chat/completions",
     );
-    const groqRequest = JSON.parse(String(fetchMock.mock.calls[3]?.[1]?.body)) as {
+    const groqRequest = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
       model: string;
     };
     expect(groqRequest.model).toBe("openai/gpt-oss-120b");
   });
 
-  it("tries Groq and then OpenAI when every Gemini model is overloaded", async () => {
+  it("tries Groq and then OpenAI when the fast provider is down", async () => {
     vi.stubEnv("GEMINI_MODEL", "");
     vi.stubEnv("GEMINI_API_KEY", "test-key");
     vi.stubEnv("LOVABLE_API_KEY", "");
@@ -893,14 +893,12 @@ describe("Gemini Mentor tool calling", () => {
       message: "Here is your next learning step.",
     });
 
-    expect(fetchMock).toHaveBeenCalledTimes(11);
-    expect(String(fetchMock.mock.calls[9]?.[0])).toBe(
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
       "https://api.groq.com/openai/v1/chat/completions",
     );
-    expect(String(fetchMock.mock.calls[10]?.[0])).toBe(
-      "https://api.openai.com/v1/chat/completions",
-    );
-    const groqRequest = JSON.parse(String(fetchMock.mock.calls[9]?.[1]?.body)) as {
+    expect(String(fetchMock.mock.calls[1]?.[0])).toBe("https://api.openai.com/v1/chat/completions");
+    const groqRequest = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
       model: string;
     };
     expect(groqRequest.model).toBe("openai/gpt-oss-120b");

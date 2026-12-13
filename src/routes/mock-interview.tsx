@@ -41,6 +41,8 @@ type ConversationMessage = {
   id: string;
   speaker: "hr" | "student";
   text: string;
+  /** True when the reply is a saved short answer, not a live AI answer. */
+  degraded?: boolean;
 };
 type RecruiterNotes = {
   communicationClarity: string;
@@ -462,7 +464,7 @@ function MockInterviewPage() {
         : makeFollowUp(text, studentMessages.length + 1, history, targetRole);
       setMessages((current) => [
         ...current,
-        { id: `hr-fallback-${Date.now()}`, speaker: "hr", text: fallback },
+        { id: `hr-fallback-${Date.now()}`, speaker: "hr", text: fallback, degraded: true },
       ]);
     } finally {
       setSending(false);
@@ -612,6 +614,11 @@ function MockInterviewPage() {
                       }`}
                     >
                       {message.text}
+                      {message.degraded && (
+                        <span className="mt-2 block rounded-lg bg-warning/10 px-2 py-1 text-[11px] font-medium text-warning-foreground">
+                          AI is busy right now. This is a short saved answer.
+                        </span>
+                      )}
                     </div>
                   </article>
                 ))

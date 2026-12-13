@@ -45,7 +45,13 @@ export const Route = createFileRoute("/interview")({
   component: InterviewPage,
 });
 
-type Msg = { id: string; from: "coach" | "you"; text: string; feedback?: string[] };
+type Msg = {
+  id: string;
+  from: "coach" | "you";
+  text: string;
+  feedback?: string[];
+  degraded?: boolean;
+};
 
 const WELCOME_MESSAGE =
   "Hi! I’m your evidence-aware career mentor. Ask about your target role, skill gaps, or what to practise next.";
@@ -315,6 +321,7 @@ function InterviewPage() {
           id: crypto.randomUUID(),
           from: "coach",
           text: response.message,
+          degraded: response.degraded === true,
           feedback: [
             ...response.suggestedActions.map((action) => `Next action: ${action}`),
             ...response.referencedEvidence.map((evidence) => `Evidence: ${evidence}`),
@@ -328,6 +335,7 @@ function InterviewPage() {
           id: crypto.randomUUID(),
           from: "coach",
           text: getLocalMentorReply(text, targetRole, skills),
+          degraded: true,
         },
       ]);
     } finally {
@@ -503,6 +511,12 @@ function InterviewPage() {
                     {message.from === "you" ? "You" : "Career mentor"}
                   </p>
                   <p className="whitespace-pre-wrap text-sm leading-6">{message.text}</p>
+                  {message.degraded && (
+                    <p className="mt-2 rounded-lg bg-warning/10 px-2 py-1 text-[11px] font-medium text-warning-foreground">
+                      AI is busy right now. This is a short saved answer. Ask again for a full
+                      reply.
+                    </p>
+                  )}
                   {message.feedback && (
                     <ul className="mt-3 space-y-1 border-t border-border/60 pt-2 text-sm text-muted-foreground">
                       {message.feedback.map((feedback) => (
