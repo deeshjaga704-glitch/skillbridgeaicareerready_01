@@ -94,7 +94,7 @@ function EmployersPage() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl space-y-6 px-6 py-10">
-        <div className="space-y-2">
+        <div className="page-intro space-y-2">
           <h1 className="font-display text-3xl font-bold">Students you can verify</h1>
           <p className="max-w-2xl text-muted-foreground">
             Every student enrolled in SkillBridge. Search by verified skill or role. Each profile

@@ -173,7 +173,7 @@ function StudentProfile() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-3xl px-6 py-20">
+      <div className="page-intro mx-auto max-w-3xl px-6 py-20">
         <p role="status" className="text-sm text-muted-foreground">
           Loading student profile…
         </p>
@@ -186,7 +186,7 @@ function StudentProfile() {
       <div className="mx-auto max-w-3xl px-6 py-20">
         <p
           role="alert"
-          className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+          className="rounded-2xl border border-destructive/40 bg-card p-4 text-sm text-destructive"
         >
           {error}
         </p>
@@ -199,7 +199,7 @@ function StudentProfile() {
 
   if (!student || !readiness) {
     return (
-      <div className="mx-auto max-w-3xl px-6 py-20 text-center">
+      <div className="page-intro mx-auto max-w-3xl px-6 py-20 text-center">
         <h1 className="font-display text-2xl font-bold">Student not found</h1>
         <p className="mt-2 text-muted-foreground">
           This profile may have been removed, or the link is not correct.
@@ -225,7 +225,7 @@ function StudentProfile() {
         <div className="mx-auto flex max-w-4xl items-center gap-3 px-6 py-5">
           <Link
             to="/employers"
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            className="on-page inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" /> All students
           </Link>

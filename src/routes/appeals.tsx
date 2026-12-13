@@ -59,7 +59,7 @@ function AppealsPage() {
 
   return (
     <AppShell>
-      <div className="mb-8">
+      <div className="page-intro mb-8">
         <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
           Appeal a verification result
         </h1>
@@ -70,7 +70,7 @@ function AppealsPage() {
       </div>
 
       {params.outcome && (
-        <div className="mb-6 flex items-start gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-4 text-sm">
+        <div className="mb-6 flex items-start gap-3 rounded-2xl border border-warning/40 bg-card p-4 text-sm">
           <ShieldQuestion className="mt-0.5 h-4 w-4 text-warning" />
           <div>
             <div className="font-medium">

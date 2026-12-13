@@ -147,7 +147,7 @@ function VerifyAltPage() {
 
   return (
     <AppShell>
-      <div className="mb-8">
+      <div className="page-intro mb-8">
         <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
           Other ways to verify
         </h1>

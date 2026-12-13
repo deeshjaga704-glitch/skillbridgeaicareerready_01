@@ -1170,12 +1170,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
-      <footer className="relative z-10 border-t border-border/60 px-4 py-5 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+      <footer className="app-footer relative z-10 border-t px-4 py-5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 text-xs">
           <span>SkillBridge AI · Evidence-backed career readiness</span>
           <Link
             to="/campus"
-            className="font-semibold text-primary underline-offset-4 hover:underline"
+            className="footer-link font-semibold underline-offset-4 hover:underline"
           >
             Track readiness overview
           </Link>

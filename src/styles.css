@@ -103,6 +103,46 @@
   color: var(--primary-strong);
 }
 
+/* On a dark band the deep cherry cola text disappears, so use a light tint. */
+:root:not(.dark) .portal-obsidian .text-primary {
+  color: #ff9db0;
+}
+
+/* Small page labels and links that sit straight on the cherry cola page. */
+:root:not(.dark) .on-page {
+  color: #ffffff;
+}
+
+:root:not(.dark) .page-intro h1,
+:root:not(.dark) .page-intro h2 {
+  color: #ffffff;
+}
+
+:root:not(.dark) .page-intro p,
+:root:not(.dark) .page-intro .on-page {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* The footer sits on the cherry cola page, not on a card. */
+:root:not(.dark) .app-footer {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+:root:not(.dark) .app-footer .footer-link {
+  color: #ffffff;
+  text-decoration-color: rgba(255, 255, 255, 0.55);
+}
+
+.dark .app-footer {
+  border-color: var(--border);
+  color: var(--muted-foreground);
+}
+
+.dark .app-footer .footer-link {
+  color: var(--primary);
+}
+
 .dark {
   --surface-glass-inner: #151815;
   --page: #0d0f0e;
