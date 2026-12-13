@@ -62,10 +62,10 @@
   --card-foreground: #14171a;
   --popover: #fdfdfb;
   --popover-foreground: #14171a;
-  --primary: #34dcc7;
-  --primary-foreground: #042a25;
-  --primary-soft: #d9f8f2;
-  --primary-strong: #0b7d6d;
+  --primary: #d4193c;
+  --primary-foreground: #ffffff;
+  --primary-soft: #fbe7ea;
+  --primary-strong: #d4193c;
   --secondary: #eaeae4;
   --secondary-foreground: #14171a;
   --muted: #e8e8e2;
@@ -86,25 +86,20 @@
   --destructive-foreground: #ffffff;
   --border: #dedfd9;
   --input: #cfd1ca;
-  --ring: #0b7d6d;
+  --ring: #d4193c;
   --sidebar: #f7f7f3;
   --sidebar-foreground: #14171a;
-  --sidebar-primary: #34dcc7;
-  --sidebar-primary-foreground: #042a25;
+  --sidebar-primary: #d4193c;
+  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #e8e8e2;
   --sidebar-accent-foreground: #14171a;
   --sidebar-border: #dedfd9;
-  --sidebar-ring: #0b7d6d;
+  --sidebar-ring: #d4193c;
 }
 
-/* Aqua reads well as a fill, but not as small text on light paper. */
+/* Cherry cola reads well on paper and on dark panels alike. */
 :root:not(.dark) .text-primary {
   color: var(--primary-strong);
-}
-
-/* Dark panels keep the bright aqua. */
-:root:not(.dark) .portal-obsidian .text-primary {
-  color: var(--primary);
 }
 
 .dark {
