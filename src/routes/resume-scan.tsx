@@ -75,7 +75,7 @@ function ResumeScanPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6">
-        <header className="relative isolate overflow-hidden border-b border-border/60 pb-6">
+        <header className="page-intro relative isolate overflow-hidden border-b border-border/60 pb-6">
           <EditorialRibbonAccent />
           <div className="relative z-10 space-y-3">
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">

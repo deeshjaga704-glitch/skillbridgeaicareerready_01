@@ -85,7 +85,7 @@ function SkillGapPage() {
   return (
     <AppShell>
       <div className="space-y-7">
-        <header className="relative isolate overflow-hidden border-b border-border/60 pb-6">
+        <header className="page-intro relative isolate overflow-hidden border-b border-border/60 pb-6">
           <EditorialRibbonAccent />
           <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-3">
@@ -118,7 +118,7 @@ function SkillGapPage() {
         {requestedMissing.length > 0 ? (
           <div
             role="status"
-            className="rounded-2xl border border-primary/25 bg-primary/5 p-4 text-sm"
+            className="rounded-2xl border border-primary/25 bg-card p-4 text-sm"
           >
             <p className="font-semibold">
               Focus from job matches{targetRole ? ` for ${targetRole}` : ""}

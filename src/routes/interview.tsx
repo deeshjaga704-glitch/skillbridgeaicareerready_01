@@ -442,12 +442,12 @@ function InterviewPage() {
           )}
         </section>
         {projectPromptError && (
-          <p role="status" className="text-xs text-warning-foreground">
+          <p role="status" className="on-page text-xs text-warning-foreground">
             Verified project context unavailable: {projectPromptError}
           </p>
         )}
         {!loadingProjectContext && !latestArtifactTitle && !projectPromptError && (
-          <p className="text-xs text-muted-foreground">
+          <p className="on-page text-xs text-muted-foreground">
             No verified artifact yet; the defense prompt will use your selected target role.
           </p>
         )}

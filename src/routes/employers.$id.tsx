@@ -225,7 +225,7 @@ function StudentProfile() {
         <div className="mx-auto flex max-w-4xl items-center gap-3 px-6 py-5">
           <Link
             to="/employers"
-            className="on-page inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            className="on-page inline-flex items-center gap-1 text-sm text-muted-foreground"
           >
             <ArrowLeft className="h-4 w-4" /> All students
           </Link>

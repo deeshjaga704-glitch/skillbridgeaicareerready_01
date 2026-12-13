@@ -113,14 +113,24 @@
   color: #ffffff;
 }
 
-:root:not(.dark) .page-intro h1,
-:root:not(.dark) .page-intro h2 {
+:root:not(.dark) .page-intro {
   color: #ffffff;
 }
 
-:root:not(.dark) .page-intro p,
-:root:not(.dark) .page-intro .on-page {
-  color: rgba(255, 255, 255, 0.94);
+:root:not(.dark) .page-intro h1,
+:root:not(.dark) .page-intro h2,
+:root:not(.dark) .page-intro h3,
+:root:not(.dark) .page-intro p {
+  color: #ffffff;
+}
+
+:root:not(.dark) .page-intro .text-primary {
+  color: #ffffff;
+}
+
+:root:not(.dark) .on-page:hover {
+  color: #ffffff;
+  text-decoration: underline;
 }
 
 /* The footer sits on the cherry cola page, not on a card. */

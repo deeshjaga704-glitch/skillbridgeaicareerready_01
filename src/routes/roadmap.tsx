@@ -597,7 +597,7 @@ function RoadmapPage() {
         </div>
 
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <header className="page-intro mb-6 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-primary">
                 The path forward
