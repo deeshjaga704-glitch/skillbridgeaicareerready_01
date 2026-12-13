@@ -62,9 +62,10 @@
   --card-foreground: #14171a;
   --popover: #fdfdfb;
   --popover-foreground: #14171a;
-  --primary: #0c6045;
-  --primary-foreground: #ffffff;
-  --primary-soft: #e9f2ec;
+  --primary: #34dcc7;
+  --primary-foreground: #042a25;
+  --primary-soft: #d9f8f2;
+  --primary-strong: #0b7d6d;
   --secondary: #eaeae4;
   --secondary-foreground: #14171a;
   --muted: #e8e8e2;
@@ -85,15 +86,25 @@
   --destructive-foreground: #ffffff;
   --border: #dedfd9;
   --input: #cfd1ca;
-  --ring: #0c6045;
+  --ring: #0b7d6d;
   --sidebar: #f7f7f3;
   --sidebar-foreground: #14171a;
-  --sidebar-primary: #0c6045;
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary: #34dcc7;
+  --sidebar-primary-foreground: #042a25;
   --sidebar-accent: #e8e8e2;
   --sidebar-accent-foreground: #14171a;
   --sidebar-border: #dedfd9;
-  --sidebar-ring: #0c6045;
+  --sidebar-ring: #0b7d6d;
+}
+
+/* Aqua reads well as a fill, but not as small text on light paper. */
+:root:not(.dark) .text-primary {
+  color: var(--primary-strong);
+}
+
+/* Dark panels keep the bright aqua. */
+:root:not(.dark) .portal-obsidian .text-primary {
+  color: var(--primary);
 }
 
 .dark {
