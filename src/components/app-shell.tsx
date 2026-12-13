@@ -587,7 +587,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   aria-label="Open primary navigation"
-                  className="glass-pill grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border/80 text-foreground transition hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
+                  className="glass-pill grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border/80 text-foreground transition hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
                 >
                   <Menu aria-hidden="true" className="h-4 w-4" />
                 </button>
@@ -606,7 +606,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                           to={item.to}
                           aria-current={active ? "page" : undefined}
                           className={cn(
-                            "rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors hover:bg-accent/70",
+                            "flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors hover:bg-accent/70",
                             active
                               ? "bg-primary-soft text-primary"
                               : "text-muted-foreground hover:text-foreground",
@@ -618,19 +618,21 @@ export function AppShell({ children }: { children: ReactNode }) {
                     );
                   })}
                 </nav>
+                <div className="mt-6 flex items-center justify-between rounded-xl border border-border/70 px-3 py-2">
+                  <span className="text-sm font-semibold">Theme</span>
+                  <ThemeToggle />
+                </div>
               </SheetContent>
             </Sheet>
             <Link
               to="/verify"
               search={{ skill: undefined }}
               aria-label="Verify a skill with proof"
-              className="glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[10px] font-bold uppercase tracking-wide text-foreground transition-colors hover:border-primary/40 hover:bg-card dark:hover:bg-slate-800 sm:px-3"
+              className="glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2 text-[10px] font-bold uppercase tracking-wide text-foreground transition-colors hover:border-primary/40 hover:bg-card dark:hover:bg-slate-800 sm:min-h-0"
             >
+              <span className="sm:hidden">Verify</span>
               <span className="hidden sm:inline">Verify proof</span>
-              <span aria-hidden="true" className="text-teal dark:text-cyan-300">
-                •
-              </span>
-              <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 sm:ml-1" />
+              <ArrowUpRight aria-hidden="true" className="hidden h-3.5 w-3.5 sm:ml-1 sm:block" />
             </Link>
             <Dialog open={profileOpen} onOpenChange={setProfileOpen}>
               <div className="flex shrink-0 items-center gap-2">
@@ -652,7 +654,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                           ? `${unseenEmployerRequestCount} new employer request${unseenEmployerRequestCount === 1 ? "" : "s"}`
                           : undefined
                       }
-                      className="glass-pill grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border border-border/80 bg-background text-xs font-bold text-foreground shadow-sm transition hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="glass-pill grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border border-border/80 bg-background text-xs font-bold text-foreground shadow-sm transition hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {student?.avatarUrl ? (
                         <img
@@ -1167,7 +1169,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </div>
               </DialogContent>
             </Dialog>
-            <ThemeToggle />
+            <ThemeToggle className="hidden sm:inline-flex" />
           </div>
         </div>
       </header>
@@ -1178,7 +1180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span>SkillBridge AI · Evidence-backed career readiness</span>
           <Link
             to="/campus"
-            className="footer-link font-semibold underline-offset-4 hover:underline"
+            className="footer-link inline-flex min-h-9 items-center font-semibold underline-offset-4 hover:underline"
           >
             Track readiness overview
           </Link>

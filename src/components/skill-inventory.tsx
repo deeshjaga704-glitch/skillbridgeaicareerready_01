@@ -14,21 +14,28 @@ const SOURCE_LABEL: Record<Skill["source"], string> = {
 function Row({ skill }: { skill: Skill }) {
   const state = skillState(skill);
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-2xl border border-border/60 bg-background/60 px-4 py-3">
-      <span className="font-medium">{skill.name}</span>
-      <SkillStatusBadge state={state} />
-      <span className="text-xs text-muted-foreground">
+    <li className="flex flex-wrap items-center gap-x-2 gap-y-2 rounded-2xl border border-border/60 bg-background/60 px-4 py-3">
+      <div className="flex w-full flex-wrap items-center gap-2">
+        <span className="font-medium">{skill.name}</span>
+        <SkillStatusBadge state={state} />
+      </div>
+      <span className="w-full text-xs text-muted-foreground sm:w-auto">
         Source: {SOURCE_LABEL[skill.source]}
         {skill.category ? ` · ${skill.category}` : ""}
         {skill.extractedAt ? ` · added ${new Date(skill.extractedAt).toLocaleDateString()}` : ""}
       </span>
-      <div className="ml-auto">
+      <div className="w-full sm:ml-auto sm:w-auto">
         {state === "verified" ? (
-          <Button asChild variant="ghost" size="sm" className="rounded-full">
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="min-h-11 w-full rounded-full sm:min-h-9 sm:w-auto"
+          >
             <Link to="/evidence">View evidence</Link>
           </Button>
         ) : (
-          <Button asChild size="sm" className="rounded-full">
+          <Button asChild size="sm" className="min-h-11 w-full rounded-full sm:min-h-9 sm:w-auto">
             <Link to="/verify" search={{ skill: skill.name }}>
               Verify this skill
             </Link>
@@ -54,7 +61,10 @@ export function SkillInventory({ skills }: { skills: Skill[] }) {
         </span>
       </div>
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-        <div className="h-full rounded-full gradient-brand transition-all duration-500" style={{ width: `${pct}%` }} />
+        <div
+          className="h-full rounded-full gradient-brand transition-all duration-500"
+          style={{ width: `${pct}%` }}
+        />
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
         Claimed means you told us. Verified means evidence proved it.

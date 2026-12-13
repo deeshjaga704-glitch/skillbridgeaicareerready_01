@@ -281,73 +281,77 @@ const DashboardSkillsMatrix = memo(function DashboardSkillsMatrix({
     <section className="dashboard-deferred-section glass-card mt-6 rounded-2xl border p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-display text-lg font-bold">Your skills, by status</h2>
-        <Link to="/skills" className="text-sm text-primary underline">
+        <Link
+          to="/skills"
+          className="inline-flex min-h-9 items-center text-sm text-primary underline"
+        >
           Full skill gap analysis
         </Link>
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        {(["verified", "in-review", "needs-evidence", "claimed"] as const).map((state) => (
-          <div key={state} className="glass-panel rounded-2xl border border-border/60 p-4">
-            <SkillStatusBadge state={state} showHint />
-            <ul className="mt-3 space-y-2">
-              {grouped[state].map((skill) => (
-                <li key={skill.id} className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="font-medium">{skill.name}</span>
-                  {state === "verified" && (
-                    <>
-                      <VerificationDepthBadge
-                        record={records.find(
-                          (record) =>
-                            record.id === skill.verificationRecordId ||
-                            record.skillName.toLowerCase() === skill.name.toLowerCase(),
-                        )}
-                      />
-                      <span className="text-xs text-muted-foreground">
-                        {skillLevel(skill)} · {skill.confidenceLow}–{skill.confidenceHigh}% ·{" "}
-                        {freshnessBySkill.get(skill.id)}
-                      </span>
-                      {dueForRefresh.has(skill.id) && (
-                        <Link
-                          to="/verify"
-                          search={{ skill: skill.name, mode: "refresh" }}
-                          className="text-xs font-semibold text-amber-800 underline dark:text-amber-200"
-                        >
-                          Due for Refresh · Quick 3-Q Refresh →
-                        </Link>
-                      )}
-                      <button
-                        type="button"
-                        disabled={
-                          !records.some(
+        {(["verified", "in-review", "needs-evidence", "claimed"] as const)
+          .filter((state) => grouped[state].length > 0)
+          .map((state) => (
+            <div key={state} className="glass-panel rounded-2xl border border-border/60 p-4">
+              <SkillStatusBadge state={state} showHint />
+              <ul className="mt-3 space-y-2">
+                {grouped[state].map((skill) => (
+                  <li key={skill.id} className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="font-medium">{skill.name}</span>
+                    {state === "verified" && (
+                      <>
+                        <VerificationDepthBadge
+                          record={records.find(
                             (record) =>
                               record.id === skill.verificationRecordId ||
                               record.skillName.toLowerCase() === skill.name.toLowerCase(),
-                          )
-                        }
-                        onClick={() => onShare(skill)}
-                        className="ml-auto inline-flex items-center gap-1 text-xs text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                          )}
+                        />
+                        <span className="text-xs text-muted-foreground">
+                          {skillLevel(skill)} · {skill.confidenceLow}–{skill.confidenceHigh}% ·{" "}
+                          {freshnessBySkill.get(skill.id)}
+                        </span>
+                        <div className="flex w-full flex-wrap items-center gap-x-3">
+                          {dueForRefresh.has(skill.id) && (
+                            <Link
+                              to="/verify"
+                              search={{ skill: skill.name, mode: "refresh" }}
+                              className="inline-flex min-h-9 items-center text-xs font-semibold text-amber-800 underline dark:text-amber-200"
+                            >
+                              Due for Refresh · Quick 3-Q Refresh →
+                            </Link>
+                          )}
+                          <button
+                            type="button"
+                            disabled={
+                              !records.some(
+                                (record) =>
+                                  record.id === skill.verificationRecordId ||
+                                  record.skillName.toLowerCase() === skill.name.toLowerCase(),
+                              )
+                            }
+                            onClick={() => onShare(skill)}
+                            className="ml-auto inline-flex min-h-9 items-center gap-1 text-xs text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            <Share2 className="h-3 w-3" /> Share Proof Card
+                          </button>
+                        </div>
+                      </>
+                    )}
+                    {state !== "verified" && (
+                      <Link
+                        to="/verify"
+                        search={{ skill: skill.name }}
+                        className="ml-auto inline-flex min-h-9 items-center px-1 text-xs text-primary hover:underline"
                       >
-                        <Share2 className="h-3 w-3" /> Share Proof Card
-                      </button>
-                    </>
-                  )}
-                  {state !== "verified" && (
-                    <Link
-                      to="/verify"
-                      search={{ skill: skill.name }}
-                      className="ml-auto text-xs text-primary hover:underline"
-                    >
-                      Verify
-                    </Link>
-                  )}
-                </li>
-              ))}
-              {grouped[state].length === 0 && (
-                <li className="text-sm text-muted-foreground">Nothing here.</li>
-              )}
-            </ul>
-          </div>
-        ))}
+                        Verify
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
       </div>
     </section>
   );
@@ -610,7 +614,7 @@ const DashboardDailyProofSprint = memo(function DashboardDailyProofSprint({
           </h2>
         </div>
         <Link to="/verify" search={{ skill: sprintSkillNameForVerify }} className="shrink-0">
-          <Button variant="outline" className="rounded-full">
+          <Button variant="outline" className="min-h-11 rounded-full">
             Launch full layer check <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </Link>
@@ -690,7 +694,7 @@ const DashboardDailyProofSprint = memo(function DashboardDailyProofSprint({
           aria-controls="daily-sprint-panel"
           aria-selected={activePanel === "sprint"}
           onClick={() => setActivePanel("sprint")}
-          className={`glass-pill rounded-full px-4 py-2 text-xs font-semibold ${activePanel === "sprint" ? "border-primary text-primary" : ""}`}
+          className={`glass-pill min-h-11 rounded-full px-4 py-2.5 text-xs font-semibold ${activePanel === "sprint" ? "border-primary text-primary" : ""}`}
         >
           Daily Sprint
         </button>
@@ -704,7 +708,7 @@ const DashboardDailyProofSprint = memo(function DashboardDailyProofSprint({
             setDebugSecondsRemaining(60);
             setActivePanel("debug");
           }}
-          className={`glass-pill inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold ${activePanel === "debug" ? "border-primary text-primary" : ""}`}
+          className={`glass-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold ${activePanel === "debug" ? "border-primary text-primary" : ""}`}
         >
           <FlaskConical className="h-3.5 w-3.5" />
           60s Debug Challenge
@@ -852,7 +856,7 @@ const DashboardDailyProofSprint = memo(function DashboardDailyProofSprint({
             <Button
               type="button"
               size="sm"
-              className="rounded-full"
+              className="min-h-11 rounded-full sm:min-h-9"
               disabled={selectedAnswer === null || completed}
               onClick={submitAnswer}
             >
@@ -865,7 +869,7 @@ const DashboardDailyProofSprint = memo(function DashboardDailyProofSprint({
             </Button>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
-            <label className="flex items-center gap-2 text-xs font-medium text-foreground">
+            <label className="flex min-h-11 items-center gap-2 text-xs font-medium text-foreground">
               <input
                 type="checkbox"
                 role="switch"
@@ -878,14 +882,17 @@ const DashboardDailyProofSprint = memo(function DashboardDailyProofSprint({
               Show my streak on Campus Track Leaderboard
             </label>
             <div className="flex flex-wrap items-center gap-3">
-              <Link to="/campus" className="text-xs font-semibold text-primary hover:underline">
+              <Link
+                to="/campus"
+                className="inline-flex min-h-9 items-center text-xs font-semibold text-primary hover:underline"
+              >
                 View track leaderboard
               </Link>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                className="rounded-full"
+                className="min-h-11 rounded-full"
                 onClick={onDownloadReminder}
               >
                 <CalendarPlus className="mr-1.5 h-3.5 w-3.5" />
@@ -1333,9 +1340,15 @@ function Dashboard() {
             {student?.yearOfStudy} · Targeting {role}
           </p>
           <h1 className="editorial-display relative mt-5 max-w-2xl text-balance">
-            Welcome back,
-            <br />
-            <span className="text-primary">{student?.name.split(" ")[0]}.</span>
+            {student?.name?.trim() ? (
+              <>
+                Welcome back,
+                <br />
+                <span className="text-primary">{student.name.trim().split(" ")[0]}.</span>
+              </>
+            ) : (
+              <>Let&apos;s build your first proof.</>
+            )}
           </h1>
           <div className="relative mt-6 flex flex-wrap items-center gap-3">
             <span className="text-sm text-muted-foreground">Career readiness, backed by proof</span>
@@ -1499,7 +1512,7 @@ function Dashboard() {
             <button
               type="button"
               onClick={() => setOpenWhy((value) => !value)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+              className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
               aria-expanded={openWhy}
               aria-controls="readiness-breakdown"
             >
@@ -1826,7 +1839,7 @@ function Dashboard() {
           )}
           <Link
             to="/skills"
-            className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+            className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline"
           >
             View full skill gap analysis <ArrowRight className="h-4 w-4" />
           </Link>
