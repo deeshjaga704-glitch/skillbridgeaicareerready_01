@@ -310,6 +310,13 @@
   color: #b9beb8;
 }
 
+/* The setup card sits on the dark hero, so it must stay dark. */
+.portal-obsidian .interview-config-card {
+  border-color: rgba(244, 245, 242, 0.24);
+  background-color: rgba(244, 245, 242, 0.06);
+  color: #f4f5f2;
+}
+
 .portal-obsidian .editorial-pill,
 .portal-obsidian .glass-pill {
   border-color: rgba(244, 245, 242, 0.24);
