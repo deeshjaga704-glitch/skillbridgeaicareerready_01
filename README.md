@@ -102,3 +102,42 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Current look
+
+Light mode uses a cherry cola page (`#D4193C`) with white cards and cherry cola buttons. Dark mode uses a light cherry accent on near-black. The full colour table and the contrast rule live in [THEME.md](./THEME.md).
+
+## Checks before a deploy
+
+```sh
+npx tsc --noEmit
+npm test
+npm run build
+```
+
+To look at the pages in light and dark before you ship:
+
+```sh
+npm i -D playwright && npx playwright install chromium
+node scripts/screenshots.mjs
+```
+
+Screenshots land in `screenshots/`.
+
+## Database check
+
+The live database must match `supabase/migrations`. Run `supabase/checks/schema-drift.sql` in the Supabase SQL editor. Any row with `ok = false` means the live database is behind the repo; then run `npx supabase db push` (or apply the missing migration by hand).
+
+## Optional keys
+
+The app runs without these. Each one turns on a feature:
+
+| Key | What it turns on |
+| --- | --- |
+| `GROQ_API_KEY` or `OPENAI_API_KEY` | Fast mentor answers (tried before Gemini) |
+| `LOVABLE_API_KEY` | Last AI fallback |
+| `GITHUB_TOKEN` | Higher GitHub API limits for proof sync |
+| `RESEND_API_KEY`, `NOTIFY_FROM_EMAIL`, `SUPABASE_SERVICE_ROLE_KEY` | Email to the student when an employer asks for an intro |
+| `ERROR_WEBHOOK_URL`, `VITE_ERROR_WEBHOOK_URL` | Error reports sent to a webhook you choose |
+
+When an AI provider fails or is slow, the mentor says so in the chat instead of hiding it behind a normal-looking answer.

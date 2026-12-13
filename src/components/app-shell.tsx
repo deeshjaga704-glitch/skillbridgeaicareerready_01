@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { BrandLogo } from "@/components/brand-logo";
+import { ErrorReporter } from "@/components/error-reporter";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
@@ -309,7 +310,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         const seenAt = new Date().toISOString();
         setEmployerRequests(
           (current) =>
-            current?.map((request) => (request.seenAt ? request : { ...request, seenAt })) ?? current,
+            current?.map((request) => (request.seenAt ? request : { ...request, seenAt })) ??
+            current,
         );
       })
       .catch(() => undefined);
@@ -1169,6 +1171,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
+      <ErrorReporter />
       <main className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
       <footer className="app-footer relative z-10 border-t px-4 py-5 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 text-xs">
