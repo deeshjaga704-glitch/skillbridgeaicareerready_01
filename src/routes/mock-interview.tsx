@@ -395,34 +395,8 @@ function MockInterviewPage() {
     ]);
   };
 
-  const sendMessage = async (rawText: string) => {
-    const text = rawText.trim();
-    if (!text || sending) return;
-    setDraft("");
-    const message = { id: `student-${Date.now()}`, speaker: "student" as const, text };
-    const history = messages;
-    const lastAnswer = [...studentMessages].at(-1)?.text;
-    try {
-      recordWeeklyHrDefenseReply(undefined, authenticatedUserId ?? undefined);
-    } catch (error) {
-      console.error("Could not save weekly HR defense progress.", error);
-      toast.error("Your reply was sent, but weekly quest progress could not be saved.");
-    }
-
-    if (DOUBT_STARTERS.includes(text)) {
-      setMessages((current) => [
-        ...current,
-        message,
-        {
-          id: `hr-fast-${Date.now()}`,
-          speaker: "hr",
-          text: `${makeLocalDoubtResponse(text, lastAnswer)}\n\nWhenever you're ready, let's pick up our conversation right where we paused.`,
-        },
-      ]);
-      return;
-    }
-
-    setMessages((current) => [...current, message]);
+  const requestReply = async (text: string, history: typeof messages) => {
+    const lastAnswer = [...history].reverse().find((item) => item.speaker === "student")?.text;
     setSending(true);
     try {
       const interviewerPrompt = [
@@ -461,7 +435,12 @@ function MockInterviewPage() {
     } catch {
       const fallback = isDoubt(text)
         ? `${makeLocalDoubtResponse(text, lastAnswer)}\n\nWhenever you're ready, let's pick up our conversation right where we paused.`
-        : makeFollowUp(text, studentMessages.length + 1, history, targetRole);
+        : makeFollowUp(
+            text,
+            history.filter((item) => item.speaker === "student").length + 1,
+            history,
+            targetRole,
+          );
       setMessages((current) => [
         ...current,
         { id: `hr-fallback-${Date.now()}`, speaker: "hr", text: fallback, degraded: true },
@@ -469,6 +448,46 @@ function MockInterviewPage() {
     } finally {
       setSending(false);
     }
+  };
+
+  const retry = async (messageId: string) => {
+    if (sending) return;
+    const lastStudent = [...messages].reverse().find((item) => item.speaker === "student");
+    if (!lastStudent) return;
+    const history = messages.filter((item) => item.id !== messageId);
+    setMessages(history);
+    await requestReply(lastStudent.text, history);
+  };
+
+  const sendMessage = async (rawText: string) => {
+    const text = rawText.trim();
+    if (!text || sending) return;
+    setDraft("");
+    const message = { id: `student-${Date.now()}`, speaker: "student" as const, text };
+    const history = messages;
+    const lastAnswer = [...studentMessages].at(-1)?.text;
+    try {
+      recordWeeklyHrDefenseReply(undefined, authenticatedUserId ?? undefined);
+    } catch (error) {
+      console.error("Could not save weekly HR defense progress.", error);
+      toast.error("Your reply was sent, but weekly quest progress could not be saved.");
+    }
+
+    if (DOUBT_STARTERS.includes(text)) {
+      setMessages((current) => [
+        ...current,
+        message,
+        {
+          id: `hr-fast-${Date.now()}`,
+          speaker: "hr",
+          text: `${makeLocalDoubtResponse(text, lastAnswer)}\n\nWhenever you're ready, let's pick up our conversation right where we paused.`,
+        },
+      ]);
+      return;
+    }
+
+    setMessages((current) => [...current, message]);
+    await requestReply(text, history);
   };
 
   return (
@@ -616,7 +635,19 @@ function MockInterviewPage() {
                       {message.text}
                       {message.degraded && (
                         <span className="mt-2 block rounded-lg bg-warning/10 px-2 py-1 text-[11px] font-medium text-warning-foreground">
-                          AI is busy right now. This is a short saved answer.
+                          <span className="block">
+                            AI is busy right now. This is a short saved answer.
+                          </span>
+                          {message.id === messages[messages.length - 1]?.id && (
+                            <button
+                              type="button"
+                              onClick={() => void retry(message.id)}
+                              disabled={sending}
+                              className="mt-1 rounded-md border border-warning/40 px-2 py-0.5 font-semibold hover:bg-warning/10 disabled:opacity-60"
+                            >
+                              Try again
+                            </button>
+                          )}
                         </span>
                       )}
                     </div>

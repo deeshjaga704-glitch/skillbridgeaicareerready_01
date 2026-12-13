@@ -296,18 +296,8 @@ function InterviewPage() {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const send = async () => {
-    const text = draft.trim();
-    if (!text || loading) return;
+  const requestMentorReply = async (text: string) => {
     setError(null);
-    setDraft("");
-    try {
-      recordWeeklyHrDefenseReply(undefined, authenticatedUserId ?? undefined);
-    } catch (error) {
-      console.error("Could not save weekly HR defense progress.", error);
-      toast.error("Your reply was sent, but weekly quest progress could not be saved.");
-    }
-    setMessages((current) => [...current, { id: crypto.randomUUID(), from: "you", text }]);
     setLoading(true);
     try {
       const response = await unwrapServerFnResponse(await ask({ data: { userMessage: text } }));
@@ -341,6 +331,28 @@ function InterviewPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const send = async () => {
+    const text = draft.trim();
+    if (!text || loading) return;
+    setDraft("");
+    try {
+      recordWeeklyHrDefenseReply(undefined, authenticatedUserId ?? undefined);
+    } catch (error) {
+      console.error("Could not save weekly HR defense progress.", error);
+      toast.error("Your reply was sent, but weekly quest progress could not be saved.");
+    }
+    setMessages((current) => [...current, { id: crypto.randomUUID(), from: "you", text }]);
+    await requestMentorReply(text);
+  };
+
+  const retry = async (messageId: string) => {
+    if (loading) return;
+    const lastUserMessage = [...messages].reverse().find((message) => message.from === "you");
+    if (!lastUserMessage) return;
+    setMessages((current) => current.filter((message) => message.id !== messageId));
+    await requestMentorReply(lastUserMessage.text);
   };
 
   const restart = () => {
@@ -512,10 +524,19 @@ function InterviewPage() {
                   </p>
                   <p className="whitespace-pre-wrap text-sm leading-6">{message.text}</p>
                   {message.degraded && (
-                    <p className="mt-2 rounded-lg bg-warning/10 px-2 py-1 text-[11px] font-medium text-warning-foreground">
-                      AI is busy right now. This is a short saved answer. Ask again for a full
-                      reply.
-                    </p>
+                    <div className="mt-2 rounded-lg bg-warning/10 px-2 py-1 text-[11px] font-medium text-warning-foreground">
+                      <p>AI is busy right now. This is a short saved answer.</p>
+                      {message.id === messages[messages.length - 1]?.id && (
+                        <button
+                          type="button"
+                          onClick={() => void retry(message.id)}
+                          disabled={loading}
+                          className="mt-1 rounded-md border border-warning/40 px-2 py-0.5 font-semibold hover:bg-warning/10 disabled:opacity-60"
+                        >
+                          Try again
+                        </button>
+                      )}
+                    </div>
                   )}
                   {message.feedback && (
                     <ul className="mt-3 space-y-1 border-t border-border/60 pt-2 text-sm text-muted-foreground">

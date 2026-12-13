@@ -194,6 +194,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      job_applications: {
+        Row: {
+          id: string;
+          user_id: string;
+          job_id: string;
+          status: string;
+          draft_text: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          job_id: string;
+          status?: string;
+          draft_text?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          job_id?: string;
+          status?: string;
+          draft_text?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       learning_tasks: {
         Row: {
           id: string;

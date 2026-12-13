@@ -36,6 +36,13 @@ select 'student_profiles.avatar_url',
            and column_name = 'avatar_url'
        )
 union all
+select 'table job_applications',
+       exists (
+         select 1 from information_schema.tables
+         where table_schema = 'public'
+           and table_name = 'job_applications'
+       )
+union all
 select 'function mark_employer_requests_seen',
        exists (
          select 1 from pg_proc p

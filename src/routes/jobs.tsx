@@ -54,6 +54,7 @@ import {
   getAuthenticatedVerificationRecords,
 } from "@/lib/supabase/profile";
 import { computeJobSkillMatch } from "@/lib/job-match";
+import { loadJobApplications, saveJobApplication } from "@/lib/supabase/job-applications";
 
 export const Route = createFileRoute("/jobs")({
   head: () => ({
@@ -228,6 +229,21 @@ function JobsPage() {
           savedDrafts = {};
         }
 
+        // A copy saved in the account wins over this device's copy.
+        const cloudApplications = await loadJobApplications();
+        if (cloudApplications && cloudApplications.length > 0) {
+          for (const row of cloudApplications) {
+            savedApps[row.jobId] = row.status;
+            if (row.draftText) savedDrafts[row.jobId] = row.draftText;
+          }
+          try {
+            localStorage.setItem(nextApplicationKey, JSON.stringify(savedApps));
+            localStorage.setItem(nextDraftKey, JSON.stringify(savedDrafts));
+          } catch {
+            // The account copy is loaded, so a full browser store is not fatal.
+          }
+        }
+
         const detectedLocation =
           detectBrowserLocation(
             Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -279,6 +295,13 @@ function JobsPage() {
     } catch {
       toast.error("We couldn't save the application status on this device.");
     }
+    void saveJobApplication({ jobId: id, status, draftText: drafts[id] ?? null }).then((saved) => {
+      if (!saved) {
+        toast.error("Saved on this device only. We could not save it to your account.", {
+          id: "job-application-cloud",
+        });
+      }
+    });
   };
 
   const persistDraft = (id: string, text: string): boolean => {
@@ -293,6 +316,17 @@ function JobsPage() {
       localStorage.setItem(applicationKey, JSON.stringify(nextApps));
       setDrafts(nextDrafts);
       setApps(nextApps);
+      void saveJobApplication({
+        jobId: id,
+        status: nextApps[id] ?? "drafted",
+        draftText: text,
+      }).then((saved) => {
+        if (!saved) {
+          toast.error("Saved on this device only. We could not save it to your account.", {
+            id: "job-application-cloud",
+          });
+        }
+      });
       return true;
     } catch {
       toast.error("We couldn't save the application draft on this device.");
