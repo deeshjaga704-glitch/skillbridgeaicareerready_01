@@ -76,7 +76,10 @@ export async function sanitizeLegacyAvatarMetadata<T extends LegacyAvatarAuthUse
   };
 }
 
-export async function getAuthenticatedSession() {
+let pendingBrowserSession: Promise<Awaited<ReturnType<typeof loadAuthenticatedSession>>> | null =
+  null;
+
+async function loadAuthenticatedSession() {
   const {
     data: { user },
     error,
@@ -94,6 +97,17 @@ export async function getAuthenticatedSession() {
 
   setActiveUserId(user?.id ?? null);
   return user ? await sanitizeLegacyAvatarMetadata(user) : user;
+}
+
+export function getAuthenticatedSession() {
+  // Share one auth request between the calls that start together on a page.
+  if (typeof window === "undefined") return loadAuthenticatedSession();
+  if (!pendingBrowserSession) {
+    pendingBrowserSession = loadAuthenticatedSession().finally(() => {
+      pendingBrowserSession = null;
+    });
+  }
+  return pendingBrowserSession;
 }
 
 export async function signUp(email: string, password: string) {

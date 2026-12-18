@@ -619,11 +619,13 @@ export async function saveOnboardingProfile(onboarding: OnboardingProfile) {
   }
 }
 
-export async function getAuthenticatedProfile(): Promise<{
+export async function getAuthenticatedProfile(
+  existingUser?: Awaited<ReturnType<typeof getAuthenticatedSession>>,
+): Promise<{
   user: NonNullable<Awaited<ReturnType<typeof getAuthenticatedSession>>>;
   student: Student | null;
 }> {
-  const user = await getAuthenticatedSession();
+  const user = existingUser ?? (await getAuthenticatedSession());
 
   if (!user) {
     throw new Error("Please sign in to load your profile.");

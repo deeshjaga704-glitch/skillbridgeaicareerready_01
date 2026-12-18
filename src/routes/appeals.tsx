@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { z } from "zod";
 import { Scale, ArrowRight, ShieldQuestion } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -10,14 +9,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { getAppeals, submitAppeal, type Appeal } from "@/lib/skillbridge-store";
 
-const search = z.object({
-  skillId: z.string().optional(),
-  skillName: z.string().optional(),
-  outcome: z.string().optional(),
-});
-
 export const Route = createFileRoute("/appeals")({
-  validateSearch: search,
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { skillId?: string; skillName?: string; outcome?: string } => ({
+    skillId: typeof search.skillId === "string" ? search.skillId : undefined,
+    skillName: typeof search.skillName === "string" ? search.skillName : undefined,
+    outcome: typeof search.outcome === "string" ? search.outcome : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Appeal a verification result — SkillBridge AI" },

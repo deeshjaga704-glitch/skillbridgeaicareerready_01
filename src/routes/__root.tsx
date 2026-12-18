@@ -1,8 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
-  createRootRouteWithContext,
+  createRootRoute,
   useRouter,
   HeadContent,
   Scripts,
@@ -14,8 +13,6 @@ import { useEffect, useRef, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
-import { exchangeOAuthCallbackCode, getAuthenticatedSession } from "@/lib/supabase/auth";
-import { ensureOAuthStudentProfile } from "@/lib/supabase/profile";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 const PUBLIC_PATHS = [
@@ -97,10 +94,11 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
     if (isPublicPath(location.pathname)) return;
 
+    const { getAuthenticatedSession } = await import("@/lib/supabase/auth");
     const user = await getAuthenticatedSession();
     if (!user) {
       throw redirect({ to: "/auth", search: { intent: "onboarding" } });
@@ -145,11 +143,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/icon-192.png" },
       { rel: "manifest", href: "/site.webmanifest" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap",
+        rel: "preload",
+        href: "/fonts/instrument-sans-latin.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: "/fonts/instrument-serif-latin.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
       },
     ],
     // Set the saved theme before first paint so a dark-mode user sees no white flash.
@@ -176,15 +182,13 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
-
   return (
-    <QueryClientProvider client={queryClient}>
+    <>
       <OAuthCallbackHandler />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <Toaster richColors position="top-right" />
-    </QueryClientProvider>
+    </>
   );
 }
 
@@ -212,6 +216,10 @@ function OAuthCallbackHandler() {
         if (providerError || errorDescription || !code) {
           throw new Error("OAuth provider returned an incomplete sign-in response.");
         }
+        const [{ exchangeOAuthCallbackCode }, { ensureOAuthStudentProfile }] = await Promise.all([
+          import("@/lib/supabase/auth"),
+          import("@/lib/supabase/profile"),
+        ]);
         const user = await exchangeOAuthCallbackCode(code);
         const isNewProfile = await ensureOAuthStudentProfile(user);
         await navigate({

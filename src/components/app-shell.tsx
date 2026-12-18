@@ -247,7 +247,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     void getAuthenticatedSession()
       .then((user) => {
         if (!cancelled) setAccountUser(user);
-        return user ? getAuthenticatedProfile() : null;
+        // Pass the user so the profile lookup does not check auth a second time.
+        return user ? getAuthenticatedProfile(user) : null;
       })
       .then((result) => {
         if (cancelled || !result?.student || profileEditedRef.current) return;
@@ -282,6 +283,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       setEmployerRequests(null);
       return;
     }
+    // Load these only when the profile dialog opens, not on every page.
+    if (!profileOpen) return;
     let active = true;
     setEmployerRequestsError(null);
     listMyEmployerRequests()
@@ -298,7 +301,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [accountUser]);
+  }, [accountUser, profileOpen]);
 
   useEffect(() => {
     if (!profileOpen || !employerRequests) return;
