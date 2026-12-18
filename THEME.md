@@ -14,7 +14,7 @@ All colours live in `src/styles.css`. Light mode is in `:root`, dark mode is in 
 | Accent          | `--primary`          | `#D9EC9A` olive luxe | Buttons, chips, focus rings                       |
 | Accent text     | `--primary-strong`   | `#55670F`            | Olive words on white                              |
 | AI Green accent | `--coral`            | `#22C55E` AI Green   | Accent icons and fills (dark mode uses `#4ADE80`) |
-| AI Green text   | `--coral-strong`     | `#15803D`            | Green text on light cards                         |
+| AI Green text   | `--coral-strong`     | `#166534`            | Green text on light cards                         |
 | Error           | `--destructive`      | `#7F1D1D` maroon     | Errors, so they never look like the brand         |
 
 Dark mode uses a light olive accent (`#D9EC9A`) on a near-black page.
