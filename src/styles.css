@@ -56,17 +56,17 @@
 :root {
   --radius: 0.75rem;
   --surface-glass-inner: #fafaf7;
-  --page: #d4193c;
+  --page: #d9ec9a;
   --background: #efefea;
   --foreground: #14171a;
   --card: #fafaf7;
   --card-foreground: #14171a;
   --popover: #fdfdfb;
   --popover-foreground: #14171a;
-  --primary: #d4193c;
-  --primary-foreground: #ffffff;
-  --primary-soft: #fbe7ea;
-  --primary-strong: #d4193c;
+  --primary: #d9ec9a;
+  --primary-foreground: #14171a;
+  --primary-soft: #edf6d4;
+  --primary-strong: #55670f;
   --secondary: #eaeae4;
   --secondary-foreground: #14171a;
   --muted: #e8e8e2;
@@ -76,73 +76,80 @@
   --teal: #1f5c74;
   --teal-foreground: #ffffff;
   --teal-soft: #e8eff1;
-  --coral: #8a4429;
-  --coral-foreground: #ffffff;
-  --coral-soft: #f5ebe5;
+  /* AI Green accent, with a darker green for small text on light cards. */
+  --coral: #22c55e;
+  --coral-strong: #15803d;
+  --coral-foreground: #052e16;
+  --coral-soft: #dcfce7;
   --success: #0c6045;
   --success-foreground: #ffffff;
   --warning: #8a5a00;
   --warning-foreground: #7a4f00;
-  /* Errors use a deep maroon so they never read as the cherry cola brand colour. */
+  /* Errors use a deep maroon so they never read as the olive luxe brand colour. */
   --destructive: #7f1d1d;
   --destructive-foreground: #ffffff;
   --border: #dedfd9;
   --input: #cfd1ca;
-  --ring: #d4193c;
+  --ring: #55670f;
   --sidebar: #f7f7f3;
   --sidebar-foreground: #14171a;
-  --sidebar-primary: #d4193c;
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary: #d9ec9a;
+  --sidebar-primary-foreground: #14171a;
   --sidebar-accent: #e8e8e2;
   --sidebar-accent-foreground: #14171a;
   --sidebar-border: #dedfd9;
-  --sidebar-ring: #d4193c;
+  --sidebar-ring: #55670f;
 }
 
-/* Cherry cola reads well on paper and on dark panels alike. */
+/* Olive luxe is light, so accent text uses the deep olive tone on paper. */
 :root:not(.dark) .text-primary {
   color: var(--primary-strong);
 }
 
-/* On a dark band the deep cherry cola text disappears, so use a light tint. */
-:root:not(.dark) .portal-obsidian .text-primary {
-  color: #ff9db0;
+/* AI Green is light, so green text on light cards uses a darker green. */
+:root:not(.dark) .text-coral {
+  color: var(--coral-strong);
 }
 
-/* Small page labels and links that sit straight on the cherry cola page. */
+/* On a dark band the deep olive text disappears, so use a light tint. */
+:root:not(.dark) .portal-obsidian .text-primary {
+  color: #e8f5b8;
+}
+
+/* Small page labels and links that sit straight on the olive luxe page. */
 :root:not(.dark) .on-page {
-  color: #ffffff;
+  color: #14171a;
 }
 
 :root:not(.dark) .page-intro {
-  color: #ffffff;
+  color: #14171a;
 }
 
 :root:not(.dark) .page-intro h1,
 :root:not(.dark) .page-intro h2,
 :root:not(.dark) .page-intro h3,
 :root:not(.dark) .page-intro p {
-  color: #ffffff;
+  color: #14171a;
 }
 
 :root:not(.dark) .page-intro .text-primary {
-  color: #ffffff;
+  color: #14171a;
 }
 
 :root:not(.dark) .on-page:hover {
-  color: #ffffff;
+  color: #14171a;
   text-decoration: underline;
 }
 
-/* The footer sits on the cherry cola page, not on a card. */
+/* The footer sits on the olive luxe page, not on a card. */
 :root:not(.dark) .app-footer {
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #ffffff;
+  border-color: rgba(20, 23, 26, 0.28);
+  color: #14171a;
 }
 
 :root:not(.dark) .app-footer .footer-link {
-  color: #ffffff;
-  text-decoration-color: rgba(255, 255, 255, 0.55);
+  color: #14171a;
+  text-decoration-color: rgba(20, 23, 26, 0.55);
 }
 
 .dark .app-footer {
@@ -163,9 +170,9 @@
   --card-foreground: #edefea;
   --popover: #151815;
   --popover-foreground: #edefea;
-  --primary: #ff7b8f;
-  --primary-foreground: #2a0509;
-  --primary-soft: #2b1118;
+  --primary: #d9ec9a;
+  --primary-foreground: #14171a;
+  --primary-soft: #232a12;
   --secondary: #1d201c;
   --secondary-foreground: #edefea;
   --muted: #1b1e1a;
@@ -175,9 +182,10 @@
   --teal: #7fc4d8;
   --teal-foreground: #08211a;
   --teal-soft: #132325;
-  --coral: #e0a084;
-  --coral-foreground: #231009;
-  --coral-soft: #2a1d17;
+  --coral: #4ade80;
+  --coral-strong: #4ade80;
+  --coral-foreground: #052e16;
+  --coral-soft: #123524;
   --success: #5fd3a6;
   --success-foreground: #08211a;
   --warning: #e0b455;
@@ -186,15 +194,15 @@
   --destructive-foreground: #2a0d02;
   --border: #262a25;
   --input: #333833;
-  --ring: #ff7b8f;
+  --ring: #d9ec9a;
   --sidebar: #0f1210;
   --sidebar-foreground: #edefea;
-  --sidebar-primary: #ff7b8f;
-  --sidebar-primary-foreground: #2a0509;
+  --sidebar-primary: #d9ec9a;
+  --sidebar-primary-foreground: #14171a;
   --sidebar-accent: #1d201c;
   --sidebar-accent-foreground: #edefea;
   --sidebar-border: #262a25;
-  --sidebar-ring: #ff7b8f;
+  --sidebar-ring: #d9ec9a;
 }
 
 @layer base {
@@ -476,7 +484,7 @@
     margin: 16mm;
   }
 
-  /* Never print the cherry cola page behind the resume. */
+  /* Never print the olive luxe page behind the resume. */
   html,
   body {
     background: #ffffff !important;
