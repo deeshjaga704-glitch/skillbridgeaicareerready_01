@@ -2677,8 +2677,8 @@ export function VerifyFlow() {
               }}
             />
           </div>
-          <div className="mt-3 overflow-x-auto pb-2">
-            <ol className="flex min-w-max gap-2">
+          <div className="mt-3">
+            <ol className="flex flex-wrap gap-2">
               {STEPS.map((label, i) => {
                 const canNavigateBack =
                   !isAnalyzing &&
@@ -2697,10 +2697,10 @@ export function VerifyFlow() {
                       onClick={() => canNavigateBack && setStep(targetStep)}
                       className={
                         i === step
-                          ? "whitespace-nowrap rounded-full bg-primary px-3 py-1.5 font-mono text-xs font-semibold text-primary-foreground shadow-sm"
+                          ? "inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-primary px-3.5 font-mono text-xs font-semibold text-primary-foreground shadow-sm"
                           : i < step
-                            ? "whitespace-nowrap rounded-full bg-success/15 px-3 py-1.5 font-mono text-xs font-medium text-success disabled:cursor-default"
-                            : "whitespace-nowrap rounded-full bg-muted px-3 py-1.5 font-mono text-xs font-medium text-muted-foreground"
+                            ? "inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-success/15 px-3.5 font-mono text-xs font-medium text-success disabled:cursor-default"
+                            : "inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-muted px-3.5 font-mono text-xs font-medium text-muted-foreground"
                       }
                       aria-label={`Step ${i + 1}: ${label}`}
                     >

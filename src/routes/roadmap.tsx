@@ -597,7 +597,7 @@ function RoadmapPage() {
           <span>+</span>
         </div>
 
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl sm:px-6 lg:px-8">
           <PageHeader
             eyebrow="The path forward"
             title="Three chapters. One proof-first journey."
@@ -1047,7 +1047,7 @@ function RoadmapPage() {
                         aria-current={activePhase === phase.phaseIndex ? "location" : undefined}
                         onClick={() => jumpToChapter(phase.phaseIndex)}
                         className={cn(
-                          "flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors hover:bg-accent/70",
+                          "flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors hover:bg-accent/70",
                           activePhase === phase.phaseIndex
                             ? "bg-primary-soft text-primary"
                             : "text-muted-foreground",
@@ -1070,7 +1070,7 @@ function RoadmapPage() {
                                 aria-current={step.id === nextStep?.id ? "step" : undefined}
                                 onClick={() => jumpToMilestone(step.id)}
                                 className={cn(
-                                  "block w-full truncate rounded-lg px-2 py-1.5 text-left text-[11px] transition-colors hover:bg-accent/70",
+                                  "flex min-h-11 w-full items-center truncate rounded-lg px-2 py-1.5 text-left text-[11px] transition-colors hover:bg-accent/70 sm:min-h-0",
                                   step.id === nextStep?.id
                                     ? "font-semibold text-primary"
                                     : "text-muted-foreground",

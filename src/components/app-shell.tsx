@@ -512,7 +512,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div aria-hidden="true" className="ambient-mesh" />
       <header className="glass-header sticky top-0 z-40 border-b border-border/70 bg-card shadow-[0_1px_0_var(--border)] dark:bg-slate-950">
         <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8 xl:h-16 xl:py-0">
-          <Link to="/" className="flex shrink-0 items-center" aria-label="SkillBridge AI home">
+          <Link
+            to="/"
+            className="flex min-h-11 shrink-0 items-center"
+            aria-label="SkillBridge AI home"
+          >
             <BrandLogo className="h-9 w-auto shrink-0 md:h-10" />
           </Link>
           <nav
@@ -1180,7 +1184,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span>SkillBridge AI · Evidence-backed career readiness</span>
           <Link
             to="/campus"
-            className="footer-link inline-flex min-h-9 items-center font-semibold underline-offset-4 hover:underline"
+            className="footer-link inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline sm:min-h-9"
           >
             Track readiness overview
           </Link>

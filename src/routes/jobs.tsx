@@ -519,7 +519,7 @@ function JobsPage() {
                       setLocation(nextLocation);
                       void refreshJobs(nextLocation, role);
                     }}
-                    className="flex h-10 w-full appearance-none rounded-full border border-input bg-background px-4 py-2 pr-11 text-sm text-foreground shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="flex h-11 w-full appearance-none rounded-full border border-input bg-background px-4 py-2 pr-11 text-sm text-foreground shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {JOB_LOCATION_OPTIONS.map(({ value, label }) => (
                       <option key={value} value={value} className="bg-background text-foreground">

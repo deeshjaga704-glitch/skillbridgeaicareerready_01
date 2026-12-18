@@ -161,7 +161,7 @@ function SkillGapPage() {
             {rows.map(({ req, state, skill }) => (
               <div
                 key={req.skill}
-                className={`glass-card flex flex-wrap items-center gap-3 rounded-2xl border p-4 transition-colors hover:border-primary/40 sm:p-5 ${
+                className={`glass-card flex flex-col gap-3 rounded-2xl border p-4 transition-colors hover:border-primary/40 sm:flex-row sm:items-center sm:p-5 ${
                   requestedMissing.some((requested) =>
                     areJobSkillsEquivalent(requested, req.skill),
                   ) ||
@@ -170,36 +170,38 @@ function SkillGapPage() {
                     : ""
                 }`}
               >
-                {state === "verified" ? (
-                  <CheckCircle2 className="h-5 w-5 text-primary" />
-                ) : (
-                  <Circle className="h-5 w-5 text-muted-foreground" />
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{req.skill}</span>
-                    <Badge
-                      variant={req.importance === "core" ? "secondary" : "outline"}
-                      className="rounded-full"
-                    >
-                      {req.importance === "core" ? "Core" : "Helpful"}
-                    </Badge>
-                    {skill?.status === "verified" && skill.verificationMethod ? (
-                      <VerificationBadge method={skill.verificationMethod} />
-                    ) : (
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                        {skill?.status === "in-review"
-                          ? "In review"
-                          : skill
-                            ? "Claimed — not verified yet"
-                            : "Not on your profile"}
-                      </span>
-                    )}
+                <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
+                  {state === "verified" ? (
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary sm:mt-0" />
+                  ) : (
+                    <Circle className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground sm:mt-0" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">{req.skill}</span>
+                      <Badge
+                        variant={req.importance === "core" ? "secondary" : "outline"}
+                        className="rounded-full"
+                      >
+                        {req.importance === "core" ? "Core" : "Helpful"}
+                      </Badge>
+                      {skill?.status === "verified" && skill.verificationMethod ? (
+                        <VerificationBadge method={skill.verificationMethod} />
+                      ) : (
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                          {skill?.status === "in-review"
+                            ? "In review"
+                            : skill
+                              ? "Claimed — not verified yet"
+                              : "Not on your profile"}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-sm text-muted-foreground">{req.why}</p>
                   </div>
-                  <p className="mt-1 text-sm text-muted-foreground">{req.why}</p>
                 </div>
                 {state !== "verified" ? (
-                  <Button asChild size="sm" className="shrink-0 rounded-full">
+                  <Button asChild size="sm" className="w-full shrink-0 rounded-full sm:w-auto">
                     <Link to="/verify" search={{ skill: req.skill }}>
                       Verify Now <ArrowRight className="ml-1 h-4 w-4" />
                     </Link>
@@ -250,7 +252,12 @@ function SkillGapPage() {
                     );
                   })}
                 </ul>
-                <Button asChild variant="secondary" size="sm" className="mt-4 rounded-full">
+                <Button
+                  asChild
+                  variant="secondary"
+                  size="sm"
+                  className="mt-4 w-full rounded-full sm:w-auto"
+                >
                   <Link to="/verify" search={{ skill: req.skill }}>
                     Verify Now <ArrowRight className="ml-1 h-4 w-4" />
                   </Link>
